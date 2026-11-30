@@ -1,0 +1,2444 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>FinTrack 2026 — Catatan Keuangan, Multi-Akun Gmail & Siklus Gajian Dinamis</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons via CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Chart.js via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Google Identity Services (OAuth2 Multi-Account Gmail Read-Only) -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      padding-bottom: calc(80px + env(safe-area-inset-bottom));
+    }
+    @media (min-width: 768px) {
+      body {
+        padding-bottom: 32px;
+      }
+    }
+
+    /* Prevent mobile browser auto-zoom on input focus */
+    @media (max-width: 767px) {
+      input, select, textarea {
+        font-size: 16px !important;
+      }
+    }
+
+    .safe-top {
+      padding-top: max(12px, env(safe-area-inset-top));
+    }
+    .safe-bottom {
+      padding-bottom: max(12px, env(safe-area-inset-bottom));
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-100 text-slate-900 antialiased selection:bg-emerald-200 selection:text-emerald-950">
+
+  <!-- Toast Notification Container (Replaces alert()) -->
+  <div id="toast-container" class="fixed top-20 md:top-auto md:bottom-5 right-3 left-3 md:left-auto md:right-5 z-50 flex flex-col gap-2 md:max-w-md pointer-events-none"></div>
+
+  <!-- Custom Confirmation Modal (Replaces confirm()) -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-200 animate-fade-up">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <h3 id="confirm-title" class="text-lg font-extrabold text-slate-900">Konfirmasi</h3>
+      </div>
+      <p id="confirm-message" class="text-sm text-slate-600 mb-6 leading-relaxed">Apakah Anda yakin ingin melanjutkan?</p>
+      <div class="flex justify-end gap-2.5">
+        <button id="confirm-cancel-btn" class="min-h-[44px] px-4 py-2.5 rounded-xl text-sm font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Batal</button>
+        <button id="confirm-ok-btn" class="min-h-[44px] px-4 py-2.5 rounded-xl text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 transition shadow-sm">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== STICKY HEADER & CYCLE BANNER ==================== -->
+  <header class="bg-slate-900 text-white sticky top-0 z-40 border-b border-slate-800 shadow-xl safe-top">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-3.5">
+      
+      <!-- Row 1: Brand + Period Selector + Primary Actions -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        
+        <!-- Brand & Title -->
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white shadow-md shadow-emerald-950/60 shrink-0">
+              <i data-lucide="wallet" class="w-5 h-5"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <h1 class="font-extrabold text-base sm:text-lg tracking-tight text-white truncate">FinTrack 2026</h1>
+                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 shrink-0">
+                  2 Gmail + Siklus
+                </span>
+              </div>
+              <p class="text-[11px] text-slate-400 truncate">Mutasi Bank, E-Commerce, Travel & PayPal</p>
+            </div>
+          </div>
+
+          <!-- Mobile Quick Settings Button -->
+          <button type="button" onclick="openSettingsModal()" aria-label="Pengaturan Siklus & Gmail" class="lg:hidden min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition shrink-0">
+            <i data-lucide="settings" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- Center & Right Controls: Reporting Period Selector + Action Buttons -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+          <!-- Reporting Period Selector -->
+          <div class="flex items-center gap-1.5 bg-slate-800/90 border border-slate-700 rounded-xl px-2.5 py-1 flex-1 sm:flex-initial">
+            <i data-lucide="calendar-range" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+            <label for="period-selector" class="text-[11px] font-bold text-slate-400 hidden sm:inline">Periode:</label>
+            <select id="period-selector" onchange="onChangeReportingPeriod(this.value)" class="min-h-[38px] bg-transparent text-white font-extrabold text-xs sm:text-sm outline-none cursor-pointer pr-2 w-full sm:w-auto">
+              <!-- Populated dynamically -->
+            </select>
+          </div>
+
+          <!-- + Transaksi Manual Button (Desktop & Tablet) -->
+          <button type="button" onclick="openTxModal()" class="hidden sm:inline-flex min-h-[44px] items-center justify-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white text-xs sm:text-sm font-extrabold shadow-md shadow-emerald-950/50 transition">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+            <span>+ Transaksi Manual</span>
+          </button>
+
+          <!-- Pengaturan Siklus & Gmail Button (Desktop) -->
+          <button type="button" onclick="openSettingsModal()" class="hidden lg:inline-flex min-h-[44px] items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs sm:text-sm font-bold transition">
+            <i data-lucide="settings" class="w-4 h-4 text-emerald-400"></i>
+            <span>Pengaturan Siklus & Gmail</span>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Row 2: Active Cycle Information Strip -->
+      <div class="mt-3 pt-2.5 border-t border-slate-800/90 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="header-cycle-range-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 font-extrabold">
+            <i data-lucide="repeat" class="w-3.5 h-3.5"></i>
+            <span id="header-cycle-range-text">Siklus: 30 Nov 2026 – 29 Des 2026 • Gajian Tgl 30</span>
+          </span>
+          <button type="button" onclick="openSettingsModal()" class="text-[11px] font-bold text-slate-400 hover:text-emerald-300 underline decoration-dotted">
+            Ubah Tgl Gajian
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 font-bold">
+            <i data-lucide="hourglass" class="w-3.5 h-3.5 text-amber-400"></i>
+            <span id="header-days-remaining-text">Sisa 30 hari menuju gajian berikutnya</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800 text-emerald-300 font-extrabold">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400"></i>
+            <span id="header-safe-daily-text">Batas Aman: Rp 0/hari</span>
+          </span>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-6">
+
+    <!-- ========================================================================= -->
+    <!-- SECTION 1: MULTI-ACCOUNT GMAIL SYNC PANEL                                 -->
+    <!-- ========================================================================= -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="p-4 sm:p-6 bg-gradient-to-r from-slate-900 via-slate-900 to-slate-800 text-white">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                <i data-lucide="mail-check" class="w-3.5 h-3.5"></i>
+                Sinkronisasi Multi-Akun Gmail
+              </span>
+              <span id="dedup-status-badge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-700">
+                <i data-lucide="shield" class="w-3 h-3 text-emerald-400"></i>
+                Anti-Duplikat Bank & E-Commerce: AKTIF
+              </span>
+            </div>
+            <h2 class="text-base sm:text-lg font-extrabold text-white">
+              Tarik Otomatis Mutasi Bank, Tokopedia, Shopee, Traveloka & PayPal
+            </h2>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Mendukung sinkronisasi paralel dari <strong>sihabbudin.asrof@gmail.com</strong> dan <strong>sgenk878@gmail.com</strong> (serta akun tambahan), menyaring email promo, dan otomatis mengelompokkan transaksi ke siklus gajian aktif.
+            </p>
+          </div>
+
+          <!-- Primary Gmail Sync Actions -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
+            <button type="button" id="btn-sync-all-gmail" onclick="syncAllGmailAccounts()" class="min-h-[44px] px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-950/50 transition flex items-center justify-center gap-2">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+              <span>Sync Semua Akun Gmail</span>
+            </button>
+
+            <button type="button" onclick="runDemoSyncTwoAccounts()" class="min-h-[44px] px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-[0.99] border border-slate-600 text-amber-300 font-extrabold text-xs sm:text-sm transition flex items-center justify-center gap-2">
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+              <span>Simulasi Sync Demo (2 Akun)</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gmail Accounts Grid -->
+      <div class="p-4 sm:p-6 bg-slate-50/70">
+        <div id="gmail-accounts-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Rendered dynamically for sihabbudin.asrof@gmail.com, sgenk878@gmail.com, + extra accounts -->
+        </div>
+
+        <!-- Add Extra Gmail Account Bar -->
+        <div class="mt-4 pt-4 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <p class="text-xs text-slate-500">
+            Ingin menambahkan alamat Gmail lain untuk dipantau? Tambahkan di sini:
+          </p>
+          <div class="flex items-center gap-2 w-full sm:w-auto">
+            <input type="email" id="new-gmail-address-input" placeholder="nama.email@gmail.com" class="min-h-[44px] flex-1 sm:w-64 px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-medium focus:ring-2 focus:ring-emerald-500 outline-none" />
+            <button type="button" onclick="addExtraGmailAccount()" class="min-h-[44px] px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition shrink-0 flex items-center gap-1.5">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Tambah Akun</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- SECTION 2: 4 KPI SUMMARY CARDS (SIKLUS TERPILIH)                          -->
+    <!-- ========================================================================= -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+      <!-- KPI 1: Total Pemasukan -->
+      <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Total Pemasukan</span>
+          <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+            <i data-lucide="arrow-down-left" class="w-4 h-4"></i>
+          </div>
+        </div>
+        <p id="kpi-income" class="text-base sm:text-2xl font-extrabold text-slate-900 mt-2.5 truncate">Rp 0</p>
+        <p id="kpi-income-sub" class="text-[11px] text-slate-500 mt-1 truncate">Gaji & dana masuk siklus ini</p>
+      </div>
+
+      <!-- KPI 2: Total Pengeluaran -->
+      <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Total Pengeluaran</span>
+          <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+            <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+          </div>
+        </div>
+        <p id="kpi-expense" class="text-base sm:text-2xl font-extrabold text-slate-900 mt-2.5 truncate">Rp 0</p>
+        <p id="kpi-expense-sub" class="text-[11px] text-slate-500 mt-1 truncate">0 transaksi pengeluaran</p>
+      </div>
+
+      <!-- KPI 3: Sisa Anggaran Siklus -->
+      <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Sisa Anggaran Siklus</span>
+          <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+            <i data-lucide="piggy-bank" class="w-4 h-4"></i>
+          </div>
+        </div>
+        <p id="kpi-remaining" class="text-base sm:text-2xl font-extrabold text-emerald-700 mt-2.5 truncate">Rp 0</p>
+        <p id="kpi-remaining-sub" class="text-[11px] text-slate-500 mt-1 truncate">Basis: Pemasukan / Target</p>
+      </div>
+
+      <!-- KPI 4: Batas Aman Pengeluaran Harian -->
+      <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white p-4 sm:p-5 rounded-2xl shadow-md">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-300">Batas Aman Harian</span>
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+          </div>
+        </div>
+        <p id="kpi-safe-daily" class="text-base sm:text-2xl font-extrabold text-white mt-2.5 truncate">Rp 0 / hari</p>
+        <p id="kpi-avg-daily-sub" class="text-[11px] text-slate-300 mt-1 truncate">Rata-rata keluar: Rp 0/hari</p>
+      </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- SECTION 3: 2 INTERACTIVE CHARTS (DOUGHNUT KATEGORI & BAR PLATFORM)        -->
+    <!-- ========================================================================= -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Chart 1: Distribusi Pengeluaran per Kategori (Doughnut) -->
+      <div class="lg:col-span-5 bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="font-extrabold text-slate-900 text-sm sm:text-base">Distribusi per Kategori</h3>
+            <p class="text-xs text-slate-500">Proporsi pengeluaran pada siklus terpilih</p>
+          </div>
+          <span id="chart-cat-period-pill" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-extrabold">Des 2026</span>
+        </div>
+        <div class="h-64 sm:h-72 w-full relative my-auto">
+          <canvas id="categoryDoughnutChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Chart 2: Pengeluaran per Platform / Sumber (Bar) -->
+      <div class="lg:col-span-7 bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="font-extrabold text-slate-900 text-sm sm:text-base">Pengeluaran per Platform / Sumber</h3>
+            <p class="text-xs text-slate-500">Tokopedia, Shopee, Traveloka, PayPal, Bank, dll.</p>
+          </div>
+          <span id="chart-plat-period-pill" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-extrabold">Des 2026</span>
+        </div>
+        <div class="h-64 sm:h-72 w-full relative my-auto">
+          <canvas id="platformBarChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- SECTION 4: DAFTAR MUTASI & FILTER LENGKAP                                 -->
+    <!-- ========================================================================= -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <!-- Header & Multi-Filter Bar -->
+      <div class="p-4 sm:p-6 border-b border-slate-200 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="font-extrabold text-base sm:text-lg text-slate-900">Daftar Mutasi & Transaksi</h3>
+              <span id="tx-count-badge" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-xs font-extrabold">0 transaksi</span>
+            </div>
+            <p id="tx-table-subtitle" class="text-xs text-slate-500 mt-0.5">
+              Menampilkan transaksi dalam siklus pelaporan terpilih. Transaksi tanggal gajian otomatis ditandai badge siklus.
+            </p>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 cursor-pointer min-h-[42px]">
+              <input type="checkbox" id="filter-all-periods-toggle" onchange="renderDashboard()" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500" />
+              <span>Tampilkan Semua Periode</span>
+            </label>
+            <button type="button" onclick="openTxModal()" class="min-h-[42px] px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition flex items-center gap-1.5 shrink-0">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Tambah</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 5 Filters Grid: Akun Gmail, Platform, Kategori, Tipe, Search -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+          <!-- Filter 1: Akun Gmail -->
+          <select id="filter-account" onchange="renderDashboard()" class="min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs sm:text-sm font-bold text-slate-800 outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="ALL">Semua Akun Sumber</option>
+            <!-- Populated dynamically -->
+          </select>
+
+          <!-- Filter 2: Platform / Sumber -->
+          <select id="filter-platform" onchange="renderDashboard()" class="min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs sm:text-sm font-bold text-slate-800 outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="ALL">Semua Platform</option>
+            <option value="Tokopedia">Tokopedia</option>
+            <option value="Shopee">Shopee</option>
+            <option value="Traveloka">Traveloka</option>
+            <option value="PayPal">PayPal</option>
+            <option value="BCA">BCA</option>
+            <option value="BNI">BNI</option>
+            <option value="Mandiri">Mandiri</option>
+            <option value="BRI">BRI</option>
+            <option value="E-Wallet">E-Wallet (GoPay/OVO/DANA)</option>
+            <option value="Digital & Tagihan">Digital & Tagihan</option>
+            <option value="Manual">Manual</option>
+          </select>
+
+          <!-- Filter 3: Kategori -->
+          <select id="filter-category" onchange="renderDashboard()" class="min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs sm:text-sm font-bold text-slate-800 outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="ALL">Semua Kategori</option>
+            <option value="Belanja Online & Harian">Belanja Online & Harian</option>
+            <option value="Travel & Transportasi">Travel & Transportasi</option>
+            <option value="Tagihan & Layanan Digital">Tagihan & Layanan Digital</option>
+            <option value="Keluarga & Pendidikan">Keluarga & Pendidikan</option>
+            <option value="Tabungan & Investasi">Tabungan & Investasi</option>
+            <option value="Cicilan & Kartu Kredit">Cicilan & Kartu Kredit</option>
+            <option value="Gaji & Pemasukan">Gaji & Pemasukan</option>
+          </select>
+
+          <!-- Filter 4: Tipe -->
+          <select id="filter-type" onchange="renderDashboard()" class="min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs sm:text-sm font-bold text-slate-800 outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="ALL">Semua Tipe</option>
+            <option value="OUT">Pengeluaran</option>
+            <option value="IN">Pemasukan</option>
+          </select>
+
+          <!-- Filter 5: Search Box -->
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5"></i>
+            <input type="text" id="filter-search" oninput="renderDashboard()" placeholder="Cari merchant / deskripsi..." class="min-h-[44px] w-full pl-10 pr-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile Touch-Friendly Card List (< 768px) -->
+      <div id="tx-mobile-cards" class="md:hidden divide-y divide-slate-100">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Desktop Full Table (>= 768px) -->
+      <div class="hidden md:block overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+              <th class="py-3.5 px-5">Tanggal & Siklus</th>
+              <th class="py-3.5 px-4">Merchant & Deskripsi</th>
+              <th class="py-3.5 px-4">Platform</th>
+              <th class="py-3.5 px-4">Akun Sumber</th>
+              <th class="py-3.5 px-4">Kategori</th>
+              <th class="py-3.5 px-4 text-right">Nominal (IDR)</th>
+              <th class="py-3.5 px-5 text-center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tx-desktop-tbody" class="divide-y divide-slate-100 text-sm">
+            <!-- Populated dynamically -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MOBILE FLOATING ACTION BAR (< 640px) ==================== -->
+  <div class="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-3 pt-2 safe-bottom shadow-[0_-4px_20px_rgba(15,23,42,0.08)]">
+    <div class="grid grid-cols-2 gap-2.5">
+      <button type="button" onclick="openTxModal()" class="min-h-[46px] rounded-xl bg-emerald-600 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-sm">
+        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+        <span>+ Transaksi Manual</span>
+      </button>
+      <button type="button" onclick="openSettingsModal()" class="min-h-[46px] rounded-xl bg-slate-900 text-white font-extrabold text-xs flex items-center justify-center gap-1.5">
+        <i data-lucide="settings" class="w-4 h-4 text-emerald-400"></i>
+        <span>Siklus & Gmail</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 1: TAMBAH / EDIT TRANSAKSI ==================== -->
+  <div id="tx-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl max-w-lg w-full max-h-[92vh] flex flex-col border border-slate-200 animate-fade-up">
+      <div class="p-4 sm:p-6 bg-slate-900 text-white rounded-t-3xl sm:rounded-t-2xl flex items-center justify-between">
+        <div>
+          <h3 id="tx-modal-title" class="text-base sm:text-lg font-extrabold">+ Transaksi Manual</h3>
+          <p id="tx-modal-cycle-preview" class="text-xs text-emerald-300 font-bold mt-0.5">Masuk ke Siklus: Desember 2026</p>
+        </div>
+        <button type="button" onclick="closeModal('tx-modal')" class="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-slate-400 hover:text-white hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="tx-modal-form" class="p-4 sm:p-6 overflow-y-auto space-y-4 flex-1 safe-bottom">
+        <input type="hidden" id="edit-tx-id" value="" />
+
+        <!-- Tanggal Transaksi + Quick Buttons -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="modal-tx-date" class="text-xs font-extrabold uppercase tracking-wider text-slate-600">Tanggal Transaksi</label>
+            <div class="flex gap-1.5">
+              <button type="button" onclick="setModalTxDateOffset(0)" class="min-h-[34px] px-2.5 rounded-lg bg-slate-100 hover:bg-emerald-100 text-xs font-bold text-slate-700">Hari Ini</button>
+              <button type="button" onclick="setModalTxDateOffset(-1)" class="min-h-[34px] px-2.5 rounded-lg bg-slate-100 hover:bg-emerald-100 text-xs font-bold text-slate-700">Kemarin</button>
+            </div>
+          </div>
+          <input type="date" id="modal-tx-date" required oninput="updateModalCyclePreview()" class="min-h-[46px] w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold text-slate-900 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-emerald-500 outline-none" />
+        </div>
+
+        <!-- Tipe Transaksi -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" id="modal-type-out" onclick="setModalTxType('OUT')" class="min-h-[44px] rounded-xl border-2 border-rose-500 bg-rose-50 text-rose-900 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5">
+            <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+            <span>Pengeluaran</span>
+          </button>
+          <button type="button" id="modal-type-in" onclick="setModalTxType('IN')" class="min-h-[44px] rounded-xl border border-slate-200 bg-white text-slate-600 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5">
+            <i data-lucide="arrow-down-left" class="w-4 h-4"></i>
+            <span>Pemasukan</span>
+          </button>
+        </div>
+
+        <!-- Platform & Kategori -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="modal-tx-platform" class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-1.5">Platform / Sumber</label>
+            <select id="modal-tx-platform" class="min-h-[46px] w-full px-3 py-2.5 rounded-xl border border-slate-300 font-bold text-slate-900 bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+              <option value="Manual">Manual / Tunai</option>
+              <option value="Tokopedia">Tokopedia</option>
+              <option value="Shopee">Shopee</option>
+              <option value="Traveloka">Traveloka</option>
+              <option value="PayPal">PayPal</option>
+              <option value="BCA">BCA</option>
+              <option value="BNI">BNI</option>
+              <option value="Mandiri">Mandiri</option>
+              <option value="BRI">BRI</option>
+              <option value="E-Wallet">E-Wallet (GoPay/OVO/DANA)</option>
+              <option value="Digital & Tagihan">Digital & Tagihan</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="modal-tx-category" class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-1.5">Kategori</label>
+            <select id="modal-tx-category" class="min-h-[46px] w-full px-3 py-2.5 rounded-xl border border-slate-300 font-bold text-slate-900 bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+              <option value="Belanja Online & Harian">Belanja Online & Harian</option>
+              <option value="Travel & Transportasi">Travel & Transportasi</option>
+              <option value="Tagihan & Layanan Digital">Tagihan & Layanan Digital</option>
+              <option value="Keluarga & Pendidikan">Keluarga & Pendidikan</option>
+              <option value="Tabungan & Investasi">Tabungan & Investasi</option>
+              <option value="Cicilan & Kartu Kredit">Cicilan & Kartu Kredit</option>
+              <option value="Gaji & Pemasukan">Gaji & Pemasukan</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Merchant & Deskripsi -->
+        <div>
+          <label for="modal-tx-desc" class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-1.5">Merchant & Deskripsi</label>
+          <input type="text" id="modal-tx-desc" required placeholder="Contoh: Shopee - Perlengkapan Rumah Tangga" class="min-h-[46px] w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-900 focus:ring-2 focus:ring-emerald-500 outline-none" />
+        </div>
+
+        <!-- Nominal (IDR atau USD Opsional) -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="modal-tx-currency" class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-1.5">Mata Uang</label>
+            <select id="modal-tx-currency" onchange="onModalCurrencyChange()" class="min-h-[46px] w-full px-3 py-2.5 rounded-xl border border-slate-300 font-bold text-slate-900 bg-white outline-none">
+              <option value="IDR">IDR (Rp)</option>
+              <option value="USD">USD ($)</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label for="modal-tx-amount" class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-1.5">Nominal</label>
+            <input type="number" step="0.01" min="0.01" id="modal-tx-amount" required oninput="onModalCurrencyChange()" placeholder="0" class="min-h-[46px] w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-extrabold text-slate-900 focus:ring-2 focus:ring-emerald-500 outline-none" />
+            <p id="modal-usd-conversion-hint" class="hidden text-[11px] font-bold text-indigo-700 mt-1">Konversi IDR: Rp 0</p>
+          </div>
+        </div>
+
+        <div class="pt-2 flex justify-end gap-2.5">
+          <button type="button" onclick="closeModal('tx-modal')" class="min-h-[46px] px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold">Batal</button>
+          <button type="submit" class="min-h-[46px] flex-1 sm:flex-initial px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-md">Simpan Transaksi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: PENGATURAN SIKLUS & GMAIL ==================== -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl max-w-xl w-full max-h-[92vh] flex flex-col border border-slate-200 animate-fade-up">
+      <div class="p-4 sm:p-6 bg-slate-900 text-white rounded-t-3xl sm:rounded-t-2xl flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+            <i data-lucide="settings" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold">Pengaturan Siklus & Gmail</h3>
+            <p class="text-xs text-slate-400">Tanggal gajian, OAuth Gmail, kurs USD & anti-duplikat</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('settings-modal')" class="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-slate-400 hover:text-white hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-4 sm:p-6 overflow-y-auto space-y-5 flex-1 text-sm safe-bottom">
+
+        <!-- 1. Tanggal Mulai Siklus Bulanan (Tanggal Gajian 1-31) -->
+        <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="setting-cycle-day" class="text-xs font-extrabold uppercase tracking-wider text-emerald-950">
+              1. Tanggal Mulai Siklus Bulanan (Tanggal Gajian)
+            </label>
+            <span class="px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[11px] font-extrabold">Default: 30</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <input type="number" id="setting-cycle-day" min="1" max="31" value="30" oninput="previewSettingsCycle()" class="min-h-[46px] w-24 px-3.5 py-2 rounded-xl border border-emerald-300 bg-white font-extrabold text-base text-slate-900 text-center focus:ring-2 focus:ring-emerald-500 outline-none" />
+            <p class="text-xs text-slate-700 leading-relaxed flex-1">
+              Transaksi pada tanggal <strong>&ge; <span id="preview-cycle-day-num">30</span></strong> otomatis dikelompokkan ke periode laporan <strong>bulan berikutnya</strong>.
+            </p>
+          </div>
+          <p id="preview-cycle-example" class="text-[11px] font-extrabold text-emerald-800 bg-white/80 px-3 py-2 rounded-xl border border-emerald-200">
+            Contoh aktif: 30 Nov 2026 – 29 Des 2026 masuk periode Desember 2026
+          </p>
+        </div>
+
+        <!-- 2. Target Anggaran per Siklus & Kurs USD -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="setting-cycle-budget" class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-1.5">
+              Target Anggaran per Siklus (Rp)
+            </label>
+            <input type="number" id="setting-cycle-budget" min="0" step="50000" value="15000000" class="min-h-[44px] w-full px-3.5 py-2 rounded-xl border border-slate-300 font-extrabold text-slate-900 outline-none focus:ring-2 focus:ring-emerald-500" />
+            <p class="text-[11px] text-slate-400 mt-1">Digunakan jika belum ada pemasukan tercatat di siklus.</p>
+          </div>
+
+          <div>
+            <label for="setting-usd-rate" class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-1.5">
+              Kurs USD ke IDR (PayPal / Valas)
+            </label>
+            <input type="number" id="setting-usd-rate" min="1000" step="50" value="15850" class="min-h-[44px] w-full px-3.5 py-2 rounded-xl border border-slate-300 font-extrabold text-slate-900 outline-none focus:ring-2 focus:ring-emerald-500" />
+            <p class="text-[11px] text-slate-400 mt-1">Otomatis mengonversi tagihan PayPal USD ke Rupiah.</p>
+          </div>
+        </div>
+
+        <!-- 3. Deteksi Duplikat Lintas Sumber -->
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+          <div>
+            <p class="font-extrabold text-slate-900 text-xs sm:text-sm">Deteksi Duplikat Lintas Sumber (Bank & E-Commerce)</p>
+            <p class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">
+              Mencegah pencatatan ganda jika struk Shopee/Tokopedia dan mutasi Kartu Kredit Bank muncul di tanggal & nominal yang sama.
+            </p>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer min-h-[44px] shrink-0">
+            <input type="checkbox" id="setting-anti-duplicate" class="sr-only peer" checked>
+            <div class="w-11 h-6 bg-slate-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[12px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
+          </label>
+        </div>
+
+        <!-- 4. Google OAuth 2.0 Web Client ID -->
+        <div class="space-y-1.5">
+          <label for="setting-google-client-id" class="block text-xs font-extrabold uppercase tracking-wider text-slate-600">
+            Google OAuth 2.0 Web Client ID (Untuk Gmail API)
+          </label>
+          <input type="text" id="setting-google-client-id" placeholder="1234567890-abcxyz.apps.googleusercontent.com" class="min-h-[44px] w-full px-3.5 py-2 rounded-xl border border-slate-300 font-mono text-xs focus:ring-2 focus:ring-emerald-500 outline-none" />
+          <details class="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200 mt-1.5">
+            <summary class="font-extrabold text-slate-800 cursor-pointer">Panduan Setup Google OAuth untuk 2 Akun Gmail</summary>
+            <ol class="list-decimal ml-4 mt-2 space-y-1 text-[11px] leading-relaxed">
+              <li>Buka <strong>Google Cloud Console</strong> &rarr; aktifkan <strong>Gmail API</strong>.</li>
+              <li>Pada <strong>OAuth consent screen</strong> (mode Testing), daftarkan <code>sihabbudin.asrof@gmail.com</code> dan <code>sgenk878@gmail.com</code> sebagai <em>Test users</em>.</li>
+              <li>Buat <strong>OAuth client ID (Web application)</strong>, salin Client ID-nya ke kolom di atas, lalu klik <strong>Hubungkan Akun</strong> pada masing-masing kartu Gmail.</li>
+            </ol>
+          </details>
+        </div>
+
+        <!-- Save Settings Button -->
+        <button type="button" onclick="saveSettingsModal()" class="min-h-[48px] w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-md transition">
+          Simpan Pengaturan & Kelompokkan Ulang
+        </button>
+
+        <!-- 5. Backup & Restore JSON / CSV -->
+        <div class="pt-4 border-t border-slate-200 space-y-2.5">
+          <p class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Cadangan & Pemulihan Data (JSON / CSV)</p>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="exportBackupJSON()" class="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold transition">
+              <i data-lucide="download" class="w-4 h-4 text-indigo-600"></i>
+              <span>Ekspor JSON Backup</span>
+            </button>
+            <label class="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold transition cursor-pointer">
+              <i data-lucide="upload" class="w-4 h-4 text-emerald-600"></i>
+              <span>Impor JSON Backup</span>
+              <input type="file" accept=".json" class="hidden" onchange="importBackupJSON(event)" />
+            </label>
+            <button type="button" onclick="exportBackupCSV()" class="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold transition">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i>
+              <span>Unduh CSV (Excel)</span>
+            </button>
+          </div>
+          <div>
+            <button type="button" onclick="confirmResetDemoData()" class="min-h-[38px] text-xs font-bold text-rose-600 hover:text-rose-700 underline decoration-dotted">
+              Reset ke Data Contoh Awal
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    // =========================================================================
+    // 1. CONSTANTS & DEFAULT STATE
+    // =========================================================================
+    const STORAGE_KEY = 'fintrack_2026_multigmail_cycle_v1';
+
+    const MONTH_NAMES = [
+      'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+      'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+    ];
+    const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+
+    const DEFAULT_GMAIL_ACCOUNTS = [
+      { email: 'sihabbudin.asrof@gmail.com', isDefault: true },
+      { email: 'sgenk878@gmail.com', isDefault: true }
+    ];
+
+    // Persistent App State
+    let appState = {
+      settings: {
+        cycleStartDay: 30,             // Default payday = 30
+        cycleBudgetTarget: 15000000,   // Default monthly cycle budget target
+        usdToIdrRate: 15850,           // Configurable USD -> IDR exchange rate
+        antiDuplicateCrossSource: true,
+        googleClientId: ''
+      },
+      gmailAccounts: [
+        { email: 'sihabbudin.asrof@gmail.com', isDefault: true, lastSync: null, syncedCount: 0, processedIds: [] },
+        { email: 'sgenk878@gmail.com', isDefault: true, lastSync: null, syncedCount: 0, processedIds: [] }
+      ],
+      transactions: []
+    };
+
+    // Runtime OAuth tokens per Gmail account (not stored in plain localStorage for security)
+    let runtimeTokensByEmail = {};
+    let activeReportingPeriod = '2026-12';
+    let modalTxType = 'OUT';
+    let categoryChartInstance = null;
+    let platformChartInstance = null;
+
+    // =========================================================================
+    // 2. DYNAMIC PAYDAY CYCLE ENGINE (TANGGAL GAJIAN 1 - 31)
+    // =========================================================================
+    function getTodayISO() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+
+    function getOffsetDateISO(offsetDays) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    /**
+     * Core Rule:
+     * - If cycleStartDay === 1 -> returns calendar YYYY-MM.
+     * - If cycleStartDay > 1 -> effectiveStartDay = Math.min(cycleStartDay, daysInMonth).
+     *   If day >= effectiveStartDay, transaction shifts into NEXT month's reportingPeriod!
+     *   Example: cycleStartDay = 30, date = "2026-11-30" -> effectiveStartDay = 30 -> "2026-12" (Desember 2026).
+     *   Example: cycleStartDay = 30, date = "2026-12-30" -> "2027-01" (Januari 2027).
+     *   Example: cycleStartDay = 30, date = "2026-02-28" -> effectiveStartDay = 28 -> "2026-03" (Maret 2026).
+     */
+    function getReportingPeriod(dateStr, cycleStartDay = appState.settings.cycleStartDay) {
+      if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return '2026-12';
+      const [yStr, mStr, dStr] = dateStr.split('-');
+      const year = parseInt(yStr, 10);
+      const month = parseInt(mStr, 10);
+      const day = parseInt(dStr, 10);
+      const startDay = Math.max(1, Math.min(31, parseInt(cycleStartDay, 10) || 30));
+
+      if (startDay === 1) {
+        return `${year}-${String(month).padStart(2, '0')}`;
+      }
+
+      const daysInMonth = new Date(year, month, 0).getDate();
+      const effectiveStartDay = Math.min(startDay, daysInMonth);
+
+      if (day >= effectiveStartDay) {
+        if (month === 12) {
+          return `${year + 1}-01`;
+        }
+        return `${year}-${String(month + 1).padStart(2, '0')}`;
+      }
+
+      return `${year}-${String(month).padStart(2, '0')}`;
+    }
+
+    /**
+     * Returns exact startDate (YYYY-MM-DD), endDate (YYYY-MM-DD), and nextPaydayDate
+     * for any reportingPeriod ("YYYY-MM") given cycleStartDay.
+     */
+    function getCycleDateRange(reportingPeriod, cycleStartDay = appState.settings.cycleStartDay) {
+      const [repYStr, repMStr] = reportingPeriod.split('-');
+      const repYear = parseInt(repYStr, 10);
+      const repMonth = parseInt(repMStr, 10);
+      const startDay = Math.max(1, Math.min(31, parseInt(cycleStartDay, 10) || 30));
+
+      if (startDay === 1) {
+        const lastDay = new Date(repYear, repMonth, 0).getDate();
+        const startDate = `${repYear}-${String(repMonth).padStart(2, '0')}-01`;
+        const endDate = `${repYear}-${String(repMonth).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
+        const nextPayday = repMonth === 12
+          ? `${repYear + 1}-01-01`
+          : `${repYear}-${String(repMonth + 1).padStart(2, '0')}-01`;
+        return { startDate, endDate, nextPayday };
+      }
+
+      // Start date is in previous calendar month
+      const prevYear = repMonth === 1 ? repYear - 1 : repYear;
+      const prevMonth = repMonth === 1 ? 12 : repMonth - 1;
+      const prevDays = new Date(prevYear, prevMonth, 0).getDate();
+      const effStart = Math.min(startDay, prevDays);
+      const startDate = `${prevYear}-${String(prevMonth).padStart(2, '0')}-${String(effStart).padStart(2, '0')}`;
+
+      // End date is day before next cycle start in repMonth
+      const currDays = new Date(repYear, repMonth, 0).getDate();
+      const nextEffStart = Math.min(startDay, currDays);
+      const endDay = Math.max(1, nextEffStart - 1);
+      const endDate = `${repYear}-${String(repMonth).padStart(2, '0')}-${String(endDay).padStart(2, '0')}`;
+      const nextPayday = `${repYear}-${String(repMonth).padStart(2, '0')}-${String(nextEffStart).padStart(2, '0')}`;
+
+      return { startDate, endDate, nextPayday };
+    }
+
+    function formatPeriodFull(ym) {
+      if (!ym || !ym.includes('-')) return ym;
+      const [y, m] = ym.split('-');
+      return `${MONTH_NAMES[parseInt(m, 10) - 1] || m} ${y}`;
+    }
+
+    function formatPeriodShort(ym) {
+      if (!ym || !ym.includes('-')) return ym;
+      const [y, m] = ym.split('-');
+      return `${MONTH_SHORT[parseInt(m, 10) - 1] || m} ${y}`;
+    }
+
+    function formatDateShortIndo(iso) {
+      if (!iso || !iso.includes('-')) return iso;
+      const [y, m, d] = iso.split('-');
+      return `${d} ${MONTH_SHORT[parseInt(m, 10) - 1] || m} ${y}`;
+    }
+
+    function formatDateVeryShort(iso) {
+      if (!iso || !iso.includes('-')) return iso;
+      const [, m, d] = iso.split('-');
+      return `${d} ${MONTH_SHORT[parseInt(m, 10) - 1] || m}`;
+    }
+
+    function formatIDR(amount) {
+      const val = Math.round(Number(amount) || 0);
+      const sign = val < 0 ? '-' : '';
+      return sign + 'Rp ' + Math.abs(val).toLocaleString('id-ID');
+    }
+
+    // =========================================================================
+    // 3. SAMPLE DATA & INITIALIZATION
+    // =========================================================================
+    function buildInitialSampleTransactions() {
+      return [
+        // 30 Nov 2026 transactions -> automatically fall into December 2026 cycle when cycleStartDay = 30!
+        {
+          id: 'tx-init-1',
+          date: '2026-11-30',
+          type: 'IN',
+          platform: 'BCA',
+          accountEmail: 'sihabbudin.asrof@gmail.com',
+          category: 'Gaji & Pemasukan',
+          desc: 'BCA - Transfer Masuk Gaji Bulanan',
+          amountIdr: 16500000,
+          originalCurrency: 'IDR',
+          originalAmount: 16500000
+        },
+        {
+          id: 'tx-init-2',
+          date: '2026-11-30',
+          type: 'OUT',
+          platform: 'Shopee',
+          accountEmail: 'sihabbudin.asrof@gmail.com',
+          category: 'Belanja Online & Harian',
+          desc: 'Shopee - Belanja Kebutuhan Bulanan & Dapur',
+          amountIdr: 425000,
+          originalCurrency: 'IDR',
+          originalAmount: 425000
+        },
+        {
+          id: 'tx-init-3',
+          date: '2026-11-30',
+          type: 'OUT',
+          platform: 'Tokopedia',
+          accountEmail: 'sgenk878@gmail.com',
+          category: 'Belanja Online & Harian',
+          desc: 'Tokopedia - Susu Anak & Perlengkapan Rumah',
+          amountIdr: 368000,
+          originalCurrency: 'IDR',
+          originalAmount: 368000
+        },
+        {
+          id: 'tx-init-4',
+          date: '2026-11-30',
+          type: 'OUT',
+          platform: 'PayPal',
+          accountEmail: 'sgenk878@gmail.com',
+          category: 'Tagihan & Layanan Digital',
+          desc: 'PayPal - Langganan Cloud Storage & Tools ($14.99 USD)',
+          amountIdr: Math.round(14.99 * 15850),
+          originalCurrency: 'USD',
+          originalAmount: 14.99
+        },
+        // Earlier November transactions (belong to November 2026 cycle when cycleStartDay = 30)
+        {
+          id: 'tx-init-5',
+          date: '2026-11-18',
+          type: 'OUT',
+          platform: 'Traveloka',
+          accountEmail: 'sihabbudin.asrof@gmail.com',
+          category: 'Travel & Transportasi',
+          desc: 'Traveloka - Tiket Kereta KAI Tegal - Jakarta',
+          amountIdr: 340000,
+          originalCurrency: 'IDR',
+          originalAmount: 340000
+        },
+        {
+          id: 'tx-init-6',
+          date: '2026-11-10',
+          type: 'OUT',
+          platform: 'BNI',
+          accountEmail: 'sgenk878@gmail.com',
+          category: 'Cicilan & Kartu Kredit',
+          desc: 'BNI Kartu Kredit - Pembayaran Tagihan Bulanan',
+          amountIdr: 2450000,
+          originalCurrency: 'IDR',
+          originalAmount: 2450000
+        }
+      ];
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.settings && Array.isArray(parsed.transactions)) {
+            appState = {
+              settings: {
+                cycleStartDay: 30,
+                cycleBudgetTarget: 15000000,
+                usdToIdrRate: 15850,
+                antiDuplicateCrossSource: true,
+                googleClientId: '',
+                ...parsed.settings
+              },
+              gmailAccounts: Array.isArray(parsed.gmailAccounts) && parsed.gmailAccounts.length > 0
+                ? parsed.gmailAccounts
+                : DEFAULT_GMAIL_ACCOUNTS.map(a => ({ ...a, lastSync: null, syncedCount: 0, processedIds: [] })),
+              transactions: parsed.transactions
+            };
+            return;
+          }
+        }
+      } catch (e) {}
+
+      appState.transactions = buildInitialSampleTransactions();
+      saveState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        showToast('Gagal menyimpan data ke localStorage browser.', 'error');
+      }
+    }
+
+    function initApp() {
+      loadState();
+      // Default active period is based on today's date using current cycleStartDay
+      activeReportingPeriod = getReportingPeriod(getTodayISO(), appState.settings.cycleStartDay);
+      renderAll();
+      lucide.createIcons();
+    }
+
+    function renderAll() {
+      populatePeriodSelector();
+      populateAccountFilterDropdown();
+      renderGmailAccountsPanel();
+      renderDashboard();
+    }
+
+    // =========================================================================
+    // 4. PERIOD SELECTOR & HEADER CYCLE INDICATORS
+    // =========================================================================
+    function populatePeriodSelector() {
+      const sel = document.getElementById('period-selector');
+      if (!sel) return;
+
+      const periodSet = new Set();
+      const todayPeriod = getReportingPeriod(getTodayISO(), appState.settings.cycleStartDay);
+      periodSet.add(todayPeriod);
+      periodSet.add(activeReportingPeriod);
+
+      // Add 2026-01 through 2027-02
+      for (let m = 1; m <= 12; m++) {
+        periodSet.add(`2026-${String(m).padStart(2, '0')}`);
+      }
+      periodSet.add('2027-01');
+      periodSet.add('2027-02');
+
+      // Add any period from existing transactions
+      appState.transactions.forEach(tx => {
+        periodSet.add(getReportingPeriod(tx.date, appState.settings.cycleStartDay));
+      });
+
+      const sortedPeriods = Array.from(periodSet).sort().reverse();
+      sel.innerHTML = sortedPeriods.map(p => {
+        const isCurrent = p === todayPeriod;
+        return `<option value="${p}" ${p === activeReportingPeriod ? 'selected' : ''}>${formatPeriodFull(p)}${isCurrent ? ' (Aktif)' : ''}</option>`;
+      }).join('');
+    }
+
+    function onChangeReportingPeriod(newPeriod) {
+      activeReportingPeriod = newPeriod;
+      renderDashboard();
+    }
+
+    function updateHeaderCycleIndicators(remainingCycleBudget) {
+      const startDay = appState.settings.cycleStartDay;
+      const range = getCycleDateRange(activeReportingPeriod, startDay);
+
+      document.getElementById('header-cycle-range-text').textContent =
+        `Siklus: ${formatDateShortIndo(range.startDate)} – ${formatDateShortIndo(range.endDate)} • Gajian Tgl ${startDay}`;
+
+      // Calculate days remaining until next payday from today (or end of cycle if viewing past/future)
+      const todayStr = getTodayISO();
+      const todayDate = new Date(todayStr + 'T00:00:00');
+      const startObj = new Date(range.startDate + 'T00:00:00');
+      const endObj = new Date(range.endDate + 'T00:00:00');
+      const nextPaydayObj = new Date(range.nextPayday + 'T00:00:00');
+
+      const msPerDay = 1000 * 60 * 60 * 24;
+      const totalCycleDays = Math.max(1, Math.round((nextPaydayObj - startObj) / msPerDay));
+
+      let daysRemaining = totalCycleDays;
+      let daysElapsed = 1;
+
+      if (todayDate >= startObj && todayDate <= endObj) {
+        daysRemaining = Math.max(1, Math.round((nextPaydayObj - todayDate) / msPerDay));
+        daysElapsed = Math.max(1, Math.round((todayDate - startObj) / msPerDay) + 1);
+      } else if (todayDate > endObj) {
+        daysRemaining = 0;
+        daysElapsed = totalCycleDays;
+      }
+
+      const safeDaily = daysRemaining > 0
+        ? Math.max(0, Math.floor(remainingCycleBudget / daysRemaining))
+        : Math.max(0, remainingCycleBudget);
+
+      document.getElementById('header-days-remaining-text').textContent = daysRemaining > 0
+        ? `Sisa ${daysRemaining} hari menuju gajian berikutnya`
+        : `Siklus periode ini telah selesai`;
+
+      document.getElementById('header-safe-daily-text').textContent =
+        `Batas Aman: ${formatIDR(safeDaily)}/hari`;
+
+      return { daysRemaining, daysElapsed, safeDaily };
+    }
+
+    // =========================================================================
+    // 5. MULTI-ACCOUNT GMAIL PANEL & OAUTH2 CONNECTION
+    // =========================================================================
+    function renderGmailAccountsPanel() {
+      const grid = document.getElementById('gmail-accounts-grid');
+      if (!grid) return;
+
+      document.getElementById('dedup-status-badge').innerHTML = appState.settings.antiDuplicateCrossSource
+        ? `<i data-lucide="shield-check" class="w-3 h-3 text-emerald-400"></i> Anti-Duplikat Bank & E-Commerce: AKTIF`
+        : `<i data-lucide="shield-off" class="w-3 h-3 text-amber-400"></i> Anti-Duplikat Lintas Sumber: NONAKTIF`;
+
+      grid.innerHTML = appState.gmailAccounts.map((acc, idx) => {
+        const isConnected = !!runtimeTokensByEmail[acc.email];
+        const txCountFromAcc = appState.transactions.filter(t => t.accountEmail === acc.email).length;
+
+        return `
+          <div class="p-4 rounded-2xl bg-white border ${isConnected ? 'border-emerald-300 shadow-sm' : 'border-slate-200'} flex flex-col justify-between gap-3.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl ${isConnected ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'} flex items-center justify-center shrink-0">
+                  <i data-lucide="mail" class="w-5 h-5"></i>
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Akun Gmail #${idx + 1}</span>
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold ${isConnected ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">
+                      <span class="w-1.5 h-1.5 rounded-full ${isConnected ? 'bg-emerald-600 animate-pulse' : 'bg-slate-400'}"></span>
+                      ${isConnected ? 'Terhubung' : 'Belum Terhubung'}
+                    </span>
+                  </div>
+                  <p class="font-extrabold text-sm text-slate-900 truncate mt-0.5">${acc.email}</p>
+                </div>
+              </div>
+
+              ${!acc.isDefault ? `
+                <button type="button" onclick="removeExtraGmailAccount('${acc.email}')" title="Hapus akun tambahan" class="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              ` : ''}
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 bg-slate-50 px-3 py-2 rounded-xl border border-slate-100">
+              <span>Sync terakhir: <strong class="text-slate-700">${acc.lastSync || 'Belum pernah sync'}</strong></span>
+              <span class="font-extrabold text-emerald-700">${txCountFromAcc} transaksi</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              ${!isConnected ? `
+                <button type="button" onclick="connectSingleGmailAccount('${acc.email}')" class="min-h-[44px] flex-1 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition flex items-center justify-center gap-1.5">
+                  <i data-lucide="link" class="w-3.5 h-3.5 text-emerald-400"></i>
+                  <span>Hubungkan Akun</span>
+                </button>
+              ` : `
+                <button type="button" id="btn-sync-acc-${idx}" onclick="syncSingleGmailAccount('${acc.email}', ${idx})" class="min-h-[44px] flex-1 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition flex items-center justify-center gap-1.5">
+                  <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                  <span>Sync Akun Ini</span>
+                </button>
+                <button type="button" onclick="disconnectSingleGmailAccount('${acc.email}')" class="min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-700 text-xs font-bold transition">
+                  Putuskan
+                </button>
+              `}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function addExtraGmailAccount() {
+      const input = document.getElementById('new-gmail-address-input');
+      const email = (input.value || '').trim().toLowerCase();
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showToast('Masukkan alamat email Gmail yang valid.', 'warning');
+        return;
+      }
+      if (appState.gmailAccounts.some(a => a.email.toLowerCase() === email)) {
+        showToast('Alamat email tersebut sudah ada di daftar.', 'info');
+        return;
+      }
+
+      appState.gmailAccounts.push({
+        email,
+        isDefault: false,
+        lastSync: null,
+        syncedCount: 0,
+        processedIds: []
+      });
+      input.value = '';
+      saveState();
+      populateAccountFilterDropdown();
+      renderGmailAccountsPanel();
+      showToast(`Akun ${email} berhasil ditambahkan.`, 'success');
+    }
+
+    function removeExtraGmailAccount(email) {
+      showConfirmModal(
+        'Hapus Akun Gmail Tambahan?',
+        `Akun ${email} akan dihapus dari daftar sinkronisasi (transaksi yang sudah tersimpan tetap aman).`,
+        () => {
+          appState.gmailAccounts = appState.gmailAccounts.filter(a => a.email !== email);
+          delete runtimeTokensByEmail[email];
+          saveState();
+          populateAccountFilterDropdown();
+          renderGmailAccountsPanel();
+          showToast(`Akun ${email} dihapus dari daftar.`, 'info');
+        }
+      );
+    }
+
+    function connectSingleGmailAccount(targetEmail) {
+      const clientId = (appState.settings.googleClientId || '').trim();
+      if (!clientId) {
+        showToast('Masukkan Google OAuth 2.0 Web Client ID di Pengaturan Siklus & Gmail terlebih dahulu.', 'warning');
+        openSettingsModal();
+        return;
+      }
+
+      if (typeof google === 'undefined' || !google.accounts || !google.accounts.oauth2) {
+        showToast('Google Identity Services belum siap. Pastikan koneksi internet aktif dan coba lagi.', 'warning');
+        return;
+      }
+
+      try {
+        const client = google.accounts.oauth2.initTokenClient({
+          client_id: clientId,
+          scope: 'https://www.googleapis.com/auth/gmail.readonly',
+          login_hint: targetEmail,
+          callback: async (tokenResp) => {
+            if (!tokenResp || !tokenResp.access_token) {
+              showToast(`Otorisasi untuk ${targetEmail} dibatalkan.`, 'error');
+              return;
+            }
+
+            try {
+              // Verify actual authenticated profile email via Gmail API /users/me/profile
+              const profRes = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/profile', {
+                headers: { Authorization: `Bearer ${tokenResp.access_token}` }
+              });
+              if (!profRes.ok) throw new Error('Profile fetch failed');
+              const profile = await profRes.json();
+              const verifiedEmail = (profile.emailAddress || targetEmail).toLowerCase();
+
+              runtimeTokensByEmail[verifiedEmail] = tokenResp.access_token;
+              if (verifiedEmail !== targetEmail.toLowerCase()) {
+                showToast(`Anda login sebagai ${verifiedEmail} (berbeda dari ${targetEmail}). Token ditautkan ke ${verifiedEmail}.`, 'info');
+                if (!appState.gmailAccounts.some(a => a.email.toLowerCase() === verifiedEmail)) {
+                  appState.gmailAccounts.push({
+                    email: verifiedEmail,
+                    isDefault: false,
+                    lastSync: null,
+                    syncedCount: 0,
+                    processedIds: []
+                  });
+                }
+              } else {
+                showToast(`Berhasil terhubung ke ${verifiedEmail}!`, 'success');
+              }
+
+              saveState();
+              populateAccountFilterDropdown();
+              renderGmailAccountsPanel();
+              await syncSingleGmailAccount(verifiedEmail);
+            } catch (err) {
+              showToast('Gagal memverifikasi profil Gmail.', 'error');
+            }
+          }
+        });
+
+        client.requestAccessToken({ prompt: 'consent select_account' });
+      } catch (e) {
+        showToast('Gagal memulai koneksi OAuth2 Google.', 'error');
+      }
+    }
+
+    function disconnectSingleGmailAccount(email) {
+      delete runtimeTokensByEmail[email];
+      renderGmailAccountsPanel();
+      showToast(`Koneksi ${email} diputuskan.`, 'info');
+    }
+
+    // =========================================================================
+    // 6. GMAIL QUERY & MULTI-PLATFORM TRANSACTION PARSER
+    // =========================================================================
+    const GMAIL_SEARCH_QUERY = [
+      '-category:promotions -category:social',
+      '(',
+      'from:(klikbca OR kartukreditbca OR bca.co.id OR bnicreditcard OR bni.co.id OR bankmandiri.co.id OR bri.co.id OR seabank.co.id OR jago.com OR cimbniaga.co.id OR permatabank.co.id OR bankbsi.co.id OR jenius.com)',
+      'OR from:(tokopedia.com OR shopee.co.id OR blibli.com OR lazada.co.id OR zalora.co.id OR bukalapak.com)',
+      'OR from:(traveloka.com OR tiket.com OR kai.id OR grab.com OR gojek.com OR agoda.com OR airasia.com)',
+      'OR from:(paypal.com OR gopay.co.id OR ovo.id OR dana.id OR linkaja.id OR midtrans.com OR xendit.co OR doku.com OR flip.id)',
+      'OR from:(googleplay-noreply@google.com OR payments-noreply@google.com OR apple.com OR spotify.com OR netflix.com OR pln.co.id OR telkom.co.id)',
+      'OR subject:("Notifikasi Transaksi" OR "Credit Card Transaction Notification" OR "Notifikasi Pembayaran" OR "Receipt for Your Payment" OR "Pembayaran Berhasil" OR "Transfer Berhasil" OR "Konfirmasi Pesanan" OR "E-Ticket")',
+      ')'
+    ].join(' ');
+
+    async function syncAllGmailAccounts() {
+      const connectedAccounts = appState.gmailAccounts.filter(a => !!runtimeTokensByEmail[a.email]);
+      if (connectedAccounts.length === 0) {
+        showToast('Belum ada akun Gmail yang terhubung. Klik "Hubungkan Akun" pada kartu Gmail atau gunakan "Simulasi Sync Demo (2 Akun)".', 'warning');
+        return;
+      }
+
+      const btn = document.getElementById('btn-sync-all-gmail');
+      const origHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Menyinkronkan ${connectedAccounts.length} Akun...</span>`;
+      lucide.createIcons();
+
+      let totalAdded = 0;
+      let totalDuplicatesBlocked = 0;
+
+      for (const acc of connectedAccounts) {
+        const res = await syncSingleGmailAccount(acc.email, null, false);
+        totalAdded += res.added;
+        totalDuplicatesBlocked += res.duplicatesBlocked;
+      }
+
+      btn.disabled = false;
+      btn.innerHTML = origHtml;
+      lucide.createIcons();
+
+      let msg = `Sinkronisasi selesai: ${totalAdded} transaksi baru ditambahkan.`;
+      if (totalDuplicatesBlocked > 0) {
+        msg += ` (${totalDuplicatesBlocked} duplikat lintas sumber dicegah)`;
+      }
+      showToast(msg, totalAdded > 0 ? 'success' : 'info');
+    }
+
+    async function syncSingleGmailAccount(email, btnIdx = null, notifyIndividually = true) {
+      const token = runtimeTokensByEmail[email];
+      if (!token) {
+        if (notifyIndividually) showToast(`Akun ${email} belum terhubung.`, 'warning');
+        return { added: 0, duplicatesBlocked: 0 };
+      }
+
+      const accObj = appState.gmailAccounts.find(a => a.email === email);
+      if (!accObj) return { added: 0, duplicatesBlocked: 0 };
+      if (!Array.isArray(accObj.processedIds)) accObj.processedIds = [];
+
+      let btnEl = null;
+      let origBtnHtml = '';
+      if (btnIdx !== null) {
+        btnEl = document.getElementById(`btn-sync-acc-${btnIdx}`);
+        if (btnEl) {
+          origBtnHtml = btnEl.innerHTML;
+          btnEl.disabled = true;
+          btnEl.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i><span>Memindai...</span>`;
+          lucide.createIcons();
+        }
+      }
+
+      let added = 0;
+      let duplicatesBlocked = 0;
+
+      try {
+        const q = encodeURIComponent(GMAIL_SEARCH_QUERY);
+        const listRes = await fetch(`https://gmail.googleapis.com/gmail/v1/users/me/messages?q=${q}&maxResults=25`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+
+        if (!listRes.ok) {
+          if (listRes.status === 401) {
+            delete runtimeTokensByEmail[email];
+            renderGmailAccountsPanel();
+          }
+          throw new Error(`HTTP ${listRes.status}`);
+        }
+
+        const listData = await listRes.json();
+        const messages = listData.messages || [];
+        const processedSet = new Set(accObj.processedIds);
+        const newMessages = messages.filter(m => !processedSet.has(m.id));
+
+        for (const msgMeta of newMessages) {
+          const msgRes = await fetch(`https://gmail.googleapis.com/gmail/v1/users/me/messages/${msgMeta.id}?format=full`, {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          if (!msgRes.ok) continue;
+
+          const msgFull = await msgRes.json();
+          const headers = msgFull.payload?.headers || [];
+          const subject = headers.find(h => h.name.toLowerCase() === 'subject')?.value || '';
+          const from = headers.find(h => h.name.toLowerCase() === 'from')?.value || '';
+          const internalDateMs = Number(msgFull.internalDate) || Date.now();
+          const fallbackDate = new Date(internalDateMs).toISOString().slice(0, 10);
+
+          const bodyText = extractGmailPlainAndTableText(msgFull.payload);
+          const parsed = parseMultiPlatformEmail({
+            accountEmail: email,
+            from,
+            subject,
+            bodyText,
+            fallbackDate
+          });
+
+          accObj.processedIds.push(msgMeta.id);
+
+          if (parsed) {
+            const insertRes = tryAddTransactionWithDeduplication(parsed);
+            if (insertRes.inserted) {
+              added++;
+            } else if (insertRes.reason === 'DUPLICATE') {
+              duplicatesBlocked++;
+            }
+          }
+        }
+
+        accObj.lastSync = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
+        accObj.syncedCount = appState.transactions.filter(t => t.accountEmail === email).length;
+        saveState();
+        populatePeriodSelector();
+        renderGmailAccountsPanel();
+        renderDashboard();
+
+        if (notifyIndividually) {
+          let toastMsg = `${email}: ${added} transaksi baru ditemukan.`;
+          if (duplicatesBlocked > 0) toastMsg += ` (${duplicatesBlocked} duplikat dicegah)`;
+          showToast(toastMsg, added > 0 ? 'success' : 'info');
+        }
+      } catch (err) {
+        if (notifyIndividually) {
+          showToast(`Gagal menyinkronkan ${email}. Coba hubungkan ulang akun.`, 'error');
+        }
+      } finally {
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.innerHTML = origBtnHtml;
+          lucide.createIcons();
+        }
+      }
+
+      return { added, duplicatesBlocked };
+    }
+
+    function decodeBase64UrlUTF8(b64Url) {
+      if (!b64Url) return '';
+      try {
+        const b64 = b64Url.replace(/-/g, '+').replace(/_/g, '/');
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new TextDecoder('utf-8').decode(bytes);
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function extractGmailPlainAndTableText(payload) {
+      if (!payload) return '';
+      const plainChunks = [];
+      const htmlChunks = [];
+
+      function walk(part) {
+        if (!part) return;
+        const mime = (part.mimeType || '').toLowerCase();
+        if (part.body && part.body.data) {
+          const decoded = decodeBase64UrlUTF8(part.body.data);
+          if (mime === 'text/plain') plainChunks.push(decoded);
+          else if (mime === 'text/html') htmlChunks.push(decoded);
+        }
+        if (Array.isArray(part.parts)) part.parts.forEach(walk);
+      }
+      walk(payload);
+
+      let result = plainChunks.join('\n').trim();
+      if (htmlChunks.length > 0) {
+        const doc = new DOMParser().parseFromString(htmlChunks.join('\n'), 'text/html');
+        doc.querySelectorAll('tr').forEach(tr => {
+          const cols = Array.from(tr.querySelectorAll('td, th'))
+            .map(el => el.textContent.replace(/\s+/g, ' ').trim())
+            .filter(Boolean);
+          if (cols.length > 0) result += '\n' + cols.join(' : ');
+        });
+        const cleanBody = (doc.body?.innerText || doc.body?.textContent || '').replace(/\s+/g, ' ').trim();
+        result += '\n' + cleanBody;
+      }
+      return result.trim();
+    }
+
+    // =========================================================================
+    // 7. SMART MULTI-PLATFORM PARSER & CROSS-SOURCE DEDUPLICATION
+    // =========================================================================
+    function isPromotionalEmailWithoutPayment(subject, bodyText) {
+      const hay = `${subject} ${bodyText}`.toUpperCase();
+      const promoSignals = /(VOUCHER GRATIS|KLAIM KUPON|CASHBACK HINGGA|DISKON S\.D|FLASH SALE|KOIN SHOPEE|TOKOPOINTS|PROMO SPESIAL|PENAWARAN TERBATAS|JANGAN LEWATKAN|GRATIS ONGKIR MIN)/;
+      const paymentSignals = /(PEMBAYARAN BERHASIL|PAYMENT RECEIVED|RECEIPT FOR YOUR PAYMENT|TRANSAKSI BERHASIL|PESANAN DIBAYAR|TOTAL PEMBAYARAN|NOMINAL TRANSAKSI|SEJUMLAH\s*:|TRANSFER BERHASIL|E-TICKET|INVOICE\s*#|BUKTI TRANSAKSI)/;
+
+      if (promoSignals.test(hay) && !paymentSignals.test(hay)) {
+        return true;
+      }
+      return false;
+    }
+
+    function detectPlatformAndCategory(from, subject, bodyText) {
+      const hay = `${from} ${subject} ${bodyText}`.toUpperCase();
+
+      // 1. PayPal (International)
+      if (/PAYPAL/.test(hay)) {
+        return { platform: 'PayPal', category: 'Tagihan & Layanan Digital', isBank: false };
+      }
+
+      // 2. E-Commerce
+      if (/TOKOPEDIA/.test(hay)) {
+        return { platform: 'Tokopedia', category: 'Belanja Online & Harian', isBank: false };
+      }
+      if (/SHOPEE/.test(hay)) {
+        return { platform: 'Shopee', category: 'Belanja Online & Harian', isBank: false };
+      }
+      if (/(BLIBLI|LAZADA|ZALORA|BUKALAPAK)/.test(hay)) {
+        const brand = hay.match(/(BLIBLI|LAZADA|ZALORA|BUKALAPAK)/)[1];
+        const formatted = brand.charAt(0) + brand.slice(1).toLowerCase();
+        return { platform: formatted, category: 'Belanja Online & Harian', isBank: false };
+      }
+
+      // 3. Travel & Transportasi
+      if (/TRAVELOKA/.test(hay)) {
+        return { platform: 'Traveloka', category: 'Travel & Transportasi', isBank: false };
+      }
+      if (/(TIKET\.COM|KAI ACCESS|KERETA API|GRAB|GOJEK|AGODA|AIRASIA)/.test(hay)) {
+        let plat = 'Traveloka';
+        if (/TIKET\.COM/.test(hay)) plat = 'Tiket.com';
+        else if (/(KAI|KERETA)/.test(hay)) plat = 'KAI Access';
+        else if (/GRAB/.test(hay)) plat = 'Grab';
+        else if (/GOJEK/.test(hay)) plat = 'Gojek';
+        else if (/AGODA/.test(hay)) plat = 'Agoda';
+        else if (/AIRASIA/.test(hay)) plat = 'AirAsia';
+        return { platform: plat, category: 'Travel & Transportasi', isBank: false };
+      }
+
+      // 4. E-Wallet & Payment Gateways
+      if (/(GOPAY|OVO|DANA|LINKAJA|MIDTRANS|XENDIT|DOKU|FLIP)/.test(hay)) {
+        return { platform: 'E-Wallet', category: 'Belanja Online & Harian', isBank: false };
+      }
+
+      // 5. Layanan Digital & Tagihan
+      if (/(GOOGLE PLAY|GOOGLE ONE|APPLE\.COM|SPOTIFY|NETFLIX|PLN|INDIHOME|TELKOM)/.test(hay)) {
+        return { platform: 'Digital & Tagihan', category: 'Tagihan & Layanan Digital', isBank: false };
+      }
+
+      // 6. Perbankan
+      let bankPlat = 'Bank';
+      if (/BCA/.test(hay)) bankPlat = 'BCA';
+      else if (/BNI/.test(hay)) bankPlat = 'BNI';
+      else if (/MANDIRI|LIVIN/.test(hay)) bankPlat = 'Mandiri';
+      else if (/BRI/.test(hay)) bankPlat = 'BRI';
+      else if (/SEABANK/.test(hay)) bankPlat = 'SeaBank';
+      else if (/JAGO/.test(hay)) bankPlat = 'Bank Jago';
+      else if (/CIMB/.test(hay)) bankPlat = 'CIMB Niaga';
+      else if (/PERMATA/.test(hay)) bankPlat = 'Permata';
+      else if (/BSI/.test(hay)) bankPlat = 'BSI';
+      else if (/JENIUS/.test(hay)) bankPlat = 'Jenius';
+
+      // Determine bank category
+      if (/(TRANSFER MASUK|DANA MASUK|GAJI|PAYROLL|KREDIT REKENING)/.test(hay) && !/(KARTU KREDIT|CREDIT CARD)/.test(hay)) {
+        return { platform: bankPlat, category: 'Gaji & Pemasukan', isBank: true, forceType: 'IN' };
+      }
+      if (/(NOTIFIKASI PEMBAYARAN|PAYMENT RECEIVED|TAGIHAN KARTU|CICILAN|KREDIVO|PAYLATER)/.test(hay)) {
+        return { platform: bankPlat, category: 'Cicilan & Kartu Kredit', isBank: true };
+      }
+      if (/(BIBIT|BAREKSA|TABUNGAN|DEPOSITO|REKSADANA|EMAS)/.test(hay)) {
+        return { platform: bankPlat, category: 'Tabungan & Investasi', isBank: true };
+      }
+      if (/(TRAVELOKA|TIKET|KAI|GRAB|GOJEK|GARUDA|SPBU|PERTAMINA)/.test(hay)) {
+        return { platform: bankPlat, category: 'Travel & Transportasi', isBank: true };
+      }
+      if (/(PLN|PDAM|INDIHOME|NETFLIX|SPOTIFY|GOOGLE|APPLE)/.test(hay)) {
+        return { platform: bankPlat, category: 'Tagihan & Layanan Digital', isBank: true };
+      }
+
+      return { platform: bankPlat, category: 'Belanja Online & Harian', isBank: true };
+    }
+
+    function parseEmailDate(rawText, fallbackISO) {
+      if (!rawText) return fallbackISO;
+      const monthMap = {
+        jan: '01', januari: '01', january: '01',
+        feb: '02', februari: '02', february: '02',
+        mar: '03', maret: '03', march: '03',
+        apr: '04', april: '04',
+        mei: '05', may: '05',
+        jun: '06', juni: '06', june: '06',
+        jul: '07', juli: '07', july: '07',
+        agu: '08', agt: '08', agustus: '08', aug: '08', august: '08',
+        sep: '09', sept: '09', september: '09',
+        okt: '10', oktober: '10', oct: '10', october: '10',
+        nov: '11', november: '11',
+        des: '12', desember: '12', dec: '12', december: '12'
+      };
+
+      const textMatch = rawText.match(/(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/);
+      if (textMatch) {
+        const d = textMatch[1].padStart(2, '0');
+        const m = monthMap[textMatch[2].toLowerCase()];
+        const y = textMatch[3];
+        if (m) return `${y}-${m}-${d}`;
+      }
+
+      const numMatch = rawText.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
+      if (numMatch) {
+        const d = numMatch[1].padStart(2, '0');
+        const m = numMatch[2].padStart(2, '0');
+        const y = numMatch[3].length === 2 ? '20' + numMatch[3] : numMatch[3];
+        return `${y}-${m}-${d}`;
+      }
+
+      return fallbackISO;
+    }
+
+    function parseMultiPlatformEmail({ accountEmail, from, subject, bodyText, fallbackDate }) {
+      if (isPromotionalEmailWithoutPayment(subject, bodyText)) {
+        return null;
+      }
+
+      const meta = detectPlatformAndCategory(from, subject, bodyText);
+      const dateMatch = bodyText.match(/(?:Pada Tanggal|Tanggal Transaksi|Tanggal Pembayaran|Tanggal|Date)\s*[:\-]\s*([^\n\r]+)/i);
+      const txDate = dateMatch ? parseEmailDate(dateMatch[1], fallbackDate) : fallbackDate;
+
+      let originalCurrency = 'IDR';
+      let originalAmount = 0;
+      let amountIdr = 0;
+
+      // Check Foreign Currency (USD / $ for PayPal or international merchants)
+      const usdMatch = bodyText.match(/(?:USD|\$)\s*(\d+(?:[.,]\d{1,2})?)/i);
+      if (usdMatch && (meta.platform === 'PayPal' || /USD|\$/.test(`${subject} ${bodyText}`))) {
+        originalCurrency = 'USD';
+        originalAmount = parseFloat(usdMatch[1].replace(',', '.')) || 0;
+        amountIdr = Math.round(originalAmount * (Number(appState.settings.usdToIdrRate) || 15850));
+      } else {
+        // Parse IDR amount
+        const idrLabeled = bodyText.match(/(?:Sejumlah|Nominal Transaksi|Total Pembayaran|Jumlah|Total Tagihan|Total)\s*[:\-]?\s*(?:IDR|Rp\.?)?\s*([\d.,]{4,})/i);
+        const idrGeneric = bodyText.match(/(?:IDR|Rp\.?)\s*([\d.,]{4,})/i);
+        const rawNum = idrLabeled ? idrLabeled[1] : (idrGeneric ? idrGeneric[1] : '');
+        if (rawNum) {
+          const cleaned = rawNum.replace(/[,.]00$/, '').replace(/[^\d]/g, '');
+          amountIdr = parseInt(cleaned, 10) || 0;
+          originalAmount = amountIdr;
+        }
+      }
+
+      if (amountIdr <= 0) return null;
+
+      // Extract Merchant / Description
+      const merchantMatch = bodyText.match(/(?:Merchant\s*\/\s*ATM|Nama Merchant|Merchant|Toko|Penerima|Payment to)\s*[:\-]\s*([^\n\r]+)/i);
+      let merchant = merchantMatch ? merchantMatch[1].trim() : '';
+      if (!merchant) {
+        merchant = subject
+          .replace(/Re:|Fwd:|Credit Card Transaction Notification|Notifikasi Transaksi|Notifikasi Pembayaran|Receipt for Your Payment to|Pembayaran Berhasil/gi, '')
+          .trim() || meta.platform;
+      }
+      merchant = merchant.replace(/\s+/g, ' ').replace(/[:\-|]+$/, '').trim();
+
+      const desc = originalCurrency === 'USD'
+        ? `${meta.platform} - ${merchant} ($${originalAmount.toFixed(2)} USD)`
+        : `${meta.platform} - ${merchant}`;
+
+      return {
+        id: 'gm-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+        date: txDate,
+        type: meta.forceType || 'OUT',
+        platform: meta.platform,
+        accountEmail,
+        category: meta.category,
+        desc,
+        amountIdr,
+        originalCurrency,
+        originalAmount
+      };
+    }
+
+    /**
+     * Cross-Source Duplicate Detector:
+     * Prevents double-counting when both an E-Commerce/Travel receipt (e.g. Shopee Rp 485.000)
+     * and a Bank Credit Card notification (e.g. BCA CC merchant SHOPEE.CO.ID Rp 485.000)
+     * arrive on the same date with the same amount.
+     */
+    function tryAddTransactionWithDeduplication(newTx) {
+      if (appState.settings.antiDuplicateCrossSource) {
+        const bankPlatforms = ['BCA', 'BNI', 'Mandiri', 'BRI', 'SeaBank', 'Bank Jago', 'CIMB Niaga', 'Permata', 'BSI', 'Jenius', 'Bank'];
+        const newIsBank = bankPlatforms.includes(newTx.platform);
+
+        const isDup = appState.transactions.some(existing => {
+          if (existing.date !== newTx.date || existing.type !== newTx.type) return false;
+          const amountDiff = Math.abs(existing.amountIdr - newTx.amountIdr);
+          if (amountDiff > 500) return false; // Same amount within Rp 500 tolerance
+
+          const existingIsBank = bankPlatforms.includes(existing.platform);
+          // Cross-source match: one is Bank/CC and the other is E-Commerce/Travel/E-Wallet
+          if (newIsBank !== existingIsBank) return true;
+          // Or identical platform & exact amount on same date
+          if (existing.platform === newTx.platform && amountDiff === 0) return true;
+          return false;
+        });
+
+        if (isDup) {
+          return { inserted: false, reason: 'DUPLICATE' };
+        }
+      }
+
+      appState.transactions.unshift(newTx);
+      return { inserted: true };
+    }
+
+    // Demo Button: Simulate Realistic Sync from BOTH sihabbudin.asrof@gmail.com & sgenk878@gmail.com
+    function runDemoSyncTwoAccounts() {
+      const demoEmails = [
+        // Account 1: sihabbudin.asrof@gmail.com
+        {
+          accountEmail: 'sihabbudin.asrof@gmail.com',
+          from: 'shopee.co.id',
+          subject: 'Pembayaran Berhasil untuk Pesanan Shopee #261130ABC',
+          bodyText: 'Pembayaran Berhasil\nNama Merchant : Shopee Mall Elektronik\nTanggal Pembayaran : 30 Nov 2026\nTotal Pembayaran : Rp 485.000',
+          fallbackDate: '2026-11-30'
+        },
+        {
+          // Intentional Cross-Source Duplicate (BCA CC charging Shopee on same day & amount!)
+          accountEmail: 'sihabbudin.asrof@gmail.com',
+          from: 'kartukreditbca@bca.co.id',
+          subject: 'Credit Card Transaction Notification',
+          bodyText: 'Merchant / ATM : SHOPEE.CO.ID\nPada Tanggal : 30 Nov 2026\nSejumlah : IDR 485.000,00',
+          fallbackDate: '2026-11-30'
+        },
+        {
+          accountEmail: 'sihabbudin.asrof@gmail.com',
+          from: 'traveloka.com',
+          subject: 'E-Ticket & Konfirmasi Pembayaran Traveloka',
+          bodyText: 'Pembayaran Berhasil\nMerchant : Traveloka Hotel & Kereta\nTanggal Transaksi : 02 Des 2026\nTotal Pembayaran : Rp 620.000',
+          fallbackDate: '2026-12-02'
+        },
+        // Account 2: sgenk878@gmail.com
+        {
+          accountEmail: 'sgenk878@gmail.com',
+          from: 'tokopedia.com',
+          subject: 'Pembayaran Berhasil Tokopedia Invoice INV/20261130',
+          bodyText: 'Pembayaran Berhasil\nNama Merchant : Tokopedia Official Store\nTanggal Pembayaran : 30 Nov 2026\nTotal Pembayaran : Rp 279.000',
+          fallbackDate: '2026-11-30'
+        },
+        {
+          accountEmail: 'sgenk878@gmail.com',
+          from: 'service@intl.paypal.com',
+          subject: 'Receipt for Your Payment to Spotify / Cloud Tools',
+          bodyText: 'Payment to : Cloud & Software Subscription\nDate : 01 Des 2026\nTotal : $12.00 USD',
+          fallbackDate: '2026-12-01'
+        },
+        {
+          // Promotional email that MUST be filtered out automatically!
+          accountEmail: 'sgenk878@gmail.com',
+          from: 'promo@shopee.co.id',
+          subject: 'Klaim Voucher Gratis Ongkir & Cashback hingga 50% Flash Sale!',
+          bodyText: 'Jangan lewatkan promo spesial hari ini, klaim kupon diskon Rp 100.000 sekarang!',
+          fallbackDate: '2026-12-01'
+        }
+      ];
+
+      let addedCount = 0;
+      let dupBlocked = 0;
+
+      demoEmails.forEach(item => {
+        const parsed = parseMultiPlatformEmail(item);
+        if (parsed) {
+          const res = tryAddTransactionWithDeduplication(parsed);
+          if (res.inserted) addedCount++;
+          else if (res.reason === 'DUPLICATE') dupBlocked++;
+        }
+      });
+
+      const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
+      appState.gmailAccounts.forEach(acc => {
+        if (acc.email === 'sihabbudin.asrof@gmail.com' || acc.email === 'sgenk878@gmail.com') {
+          acc.lastSync = nowStr;
+          acc.syncedCount = appState.transactions.filter(t => t.accountEmail === acc.email).length;
+        }
+      });
+
+      saveState();
+      populatePeriodSelector();
+      renderGmailAccountsPanel();
+      renderDashboard();
+
+      let msg = `Simulasi 2 Akun Gmail selesai: ${addedCount} transaksi baru masuk.`;
+      if (dupBlocked > 0) {
+        msg += ` (${dupBlocked} duplikat BCA CC vs Shopee otomatis dicegah!)`;
+      }
+      showToast(msg, 'success');
+    }
+
+    // =========================================================================
+    // 8. PLATFORM BADGE STYLING & ACCOUNT FILTER POPULATOR
+    // =========================================================================
+    function getPlatformBadgeHtml(platform) {
+      const styles = {
+        'Tokopedia': 'bg-[#03AC0E]/15 text-[#027A0A] border-[#03AC0E]/30',
+        'Shopee': 'bg-[#EE4D2D]/15 text-[#C8371B] border-[#EE4D2D]/30',
+        'Traveloka': 'bg-[#0194F3]/15 text-[#006BB3] border-[#0194F3]/30',
+        'PayPal': 'bg-[#003087]/15 text-[#003087] border-[#003087]/30',
+        'BCA': 'bg-blue-50 text-blue-800 border-blue-200',
+        'BNI': 'bg-orange-50 text-orange-800 border-orange-200',
+        'Mandiri': 'bg-amber-50 text-amber-900 border-amber-200',
+        'BRI': 'bg-sky-50 text-sky-800 border-sky-200',
+        'E-Wallet': 'bg-purple-50 text-purple-800 border-purple-200',
+        'Digital & Tagihan': 'bg-cyan-50 text-cyan-800 border-cyan-200',
+        'Manual': 'bg-slate-100 text-slate-700 border-slate-200'
+      };
+      const cls = styles[platform] || 'bg-slate-100 text-slate-700 border-slate-200';
+      return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-extrabold border ${cls}">${platform}</span>`;
+    }
+
+    function populateAccountFilterDropdown() {
+      const sel = document.getElementById('filter-account');
+      if (!sel) return;
+      const currentVal = sel.value || 'ALL';
+      const opts = [
+        `<option value="ALL">Semua Akun Sumber</option>`,
+        ...appState.gmailAccounts.map(a => `<option value="${a.email}">${a.email}</option>`),
+        `<option value="Manual">Input Manual</option>`
+      ];
+      sel.innerHTML = opts.join('');
+      sel.value = currentVal;
+    }
+
+    // =========================================================================
+    // 9. DASHBOARD RENDERING (KPIs, CHARTS & FILTERED TRANSACTION TABLE)
+    // =========================================================================
+    function renderDashboard() {
+      const showAllPeriods = document.getElementById('filter-all-periods-toggle')?.checked || false;
+      const filterAcc = document.getElementById('filter-account')?.value || 'ALL';
+      const filterPlat = document.getElementById('filter-platform')?.value || 'ALL';
+      const filterCat = document.getElementById('filter-category')?.value || 'ALL';
+      const filterType = document.getElementById('filter-type')?.value || 'ALL';
+      const searchQ = (document.getElementById('filter-search')?.value || '').toLowerCase().trim();
+
+      // Transactions strictly belonging to activeReportingPeriod (used for KPIs & Charts)
+      const periodTransactions = appState.transactions.filter(tx =>
+        getReportingPeriod(tx.date, appState.settings.cycleStartDay) === activeReportingPeriod
+      );
+
+      const totalIncome = periodTransactions
+        .filter(t => t.type === 'IN')
+        .reduce((sum, t) => sum + Number(t.amountIdr), 0);
+
+      const expenseTxs = periodTransactions.filter(t => t.type === 'OUT');
+      const totalExpense = expenseTxs.reduce((sum, t) => sum + Number(t.amountIdr), 0);
+
+      // Cycle budget basis: if income is recorded in this cycle, use totalIncome; otherwise use configured cycleBudgetTarget
+      const cycleBudgetBasis = totalIncome > 0 ? totalIncome : (Number(appState.settings.cycleBudgetTarget) || 15000000);
+      const remainingBudget = cycleBudgetBasis - totalExpense;
+
+      const cycleStats = updateHeaderCycleIndicators(remainingBudget);
+      const avgDailySpend = Math.round(totalExpense / Math.max(1, cycleStats.daysElapsed));
+
+      // Update 4 KPI Cards
+      document.getElementById('kpi-income').textContent = formatIDR(totalIncome);
+      document.getElementById('kpi-income-sub').textContent = `Siklus ${formatPeriodFull(activeReportingPeriod)}`;
+
+      document.getElementById('kpi-expense').textContent = formatIDR(totalExpense);
+      document.getElementById('kpi-expense-sub').textContent = `${expenseTxs.length} transaksi pengeluaran`;
+
+      const remEl = document.getElementById('kpi-remaining');
+      remEl.textContent = formatIDR(remainingBudget);
+      remEl.className = `text-base sm:text-2xl font-extrabold mt-2.5 truncate ${remainingBudget < 0 ? 'text-rose-600' : 'text-emerald-700'}`;
+      document.getElementById('kpi-remaining-sub').textContent = totalIncome > 0
+        ? `Dari pemasukan ${formatIDR(totalIncome)}`
+        : `Dari target ${formatIDR(cycleBudgetBasis)}`;
+
+      document.getElementById('kpi-safe-daily').textContent = `${formatIDR(cycleStats.safeDaily)} / hari`;
+      document.getElementById('kpi-avg-daily-sub').textContent = `Rata-rata keluar: ${formatIDR(avgDailySpend)}/hari`;
+
+      // Update Charts
+      renderCharts(expenseTxs);
+
+      // Filter transactions for Table / Mobile Card List
+      const baseList = showAllPeriods ? [...appState.transactions] : [...periodTransactions];
+      const filteredList = baseList
+        .filter(tx => {
+          if (filterAcc !== 'ALL' && tx.accountEmail !== filterAcc) return false;
+          if (filterPlat !== 'ALL' && tx.platform !== filterPlat) return false;
+          if (filterCat !== 'ALL' && tx.category !== filterCat) return false;
+          if (filterType !== 'ALL' && tx.type !== filterType) return false;
+          if (searchQ) {
+            const hay = `${tx.desc} ${tx.platform} ${tx.category} ${tx.accountEmail}`.toLowerCase();
+            if (!hay.includes(searchQ)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => b.date.localeCompare(a.date));
+
+      document.getElementById('tx-count-badge').textContent = `${filteredList.length} transaksi`;
+      document.getElementById('tx-table-subtitle').textContent = showAllPeriods
+        ? 'Menampilkan seluruh transaksi dari semua periode siklus.'
+        : `Menampilkan mutasi untuk periode laporan ${formatPeriodFull(activeReportingPeriod)} (Gajian Tgl ${appState.settings.cycleStartDay}).`;
+
+      renderTransactionLists(filteredList);
+    }
+
+    function renderTransactionLists(txList) {
+      const mobileContainer = document.getElementById('tx-mobile-cards');
+      const desktopTbody = document.getElementById('tx-desktop-tbody');
+
+      if (txList.length === 0) {
+        const emptyState = `
+          <div class="py-12 px-4 text-center">
+            <p class="font-extrabold text-slate-700 text-sm">Belum ada mutasi transaksi yang sesuai filter</p>
+            <p class="text-xs text-slate-400 mt-1">Klik "Simulasi Sync Demo (2 Akun)" atau "+ Transaksi Manual" untuk menambah catatan.</p>
+          </div>
+        `;
+        mobileContainer.innerHTML = emptyState;
+        desktopTbody.innerHTML = `<tr><td colspan="7">${emptyState}</td></tr>`;
+        return;
+      }
+
+      // Helper to build Cycle Shift Badge if calendar month != reportingPeriod
+      const buildCycleBadge = (tx) => {
+        const calMonth = tx.date.slice(0, 7);
+        const repPeriod = getReportingPeriod(tx.date, appState.settings.cycleStartDay);
+        if (calMonth !== repPeriod) {
+          return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300" title="Tanggal gajian: masuk ke laporan ${formatPeriodFull(repPeriod)}">
+            ${formatDateVeryShort(tx.date)} &rarr; Siklus ${MONTH_SHORT[parseInt(repPeriod.split('-')[1], 10) - 1]}
+          </span>`;
+        }
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-600">
+          Siklus ${MONTH_SHORT[parseInt(repPeriod.split('-')[1], 10) - 1]}
+        </span>`;
+      };
+
+      // Mobile Cards
+      mobileContainer.innerHTML = txList.map(tx => {
+        const isIncome = tx.type === 'IN';
+        const usdNote = tx.originalCurrency === 'USD'
+          ? `<span class="block text-[11px] font-bold text-indigo-700">$${Number(tx.originalAmount).toFixed(2)} USD</span>`
+          : '';
+
+        return `
+          <div class="p-4 flex items-start justify-between gap-3 bg-white">
+            <div class="min-w-0 flex-1 space-y-1.5">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-xs font-extrabold text-slate-700">${formatDateShortIndo(tx.date)}</span>
+                ${buildCycleBadge(tx)}
+              </div>
+              <p class="font-extrabold text-sm text-slate-900 leading-snug break-words">${tx.desc}</p>
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${getPlatformBadgeHtml(tx.platform)}
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-600 truncate max-w-[180px]">${tx.accountEmail}</span>
+              </div>
+              <p class="text-[11px] font-semibold text-slate-500">${tx.category}</p>
+            </div>
+
+            <div class="flex flex-col items-end gap-1.5 shrink-0">
+              <div class="text-right">
+                <span class="font-extrabold text-sm ${isIncome ? 'text-emerald-600' : 'text-slate-900'}">
+                  ${isIncome ? '+ ' : ''}${formatIDR(tx.amountIdr)}
+                </span>
+                ${usdNote}
+              </div>
+              <div class="flex items-center gap-1">
+                <button type="button" onclick="openTxModal('${tx.id}')" aria-label="Edit" class="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl text-slate-400 hover:text-indigo-600 hover:bg-indigo-50">
+                  <i data-lucide="pencil" class="w-4 h-4"></i>
+                </button>
+                <button type="button" onclick="confirmDeleteTx('${tx.id}')" aria-label="Hapus" class="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Desktop Table
+      desktopTbody.innerHTML = txList.map(tx => {
+        const isIncome = tx.type === 'IN';
+        const usdNote = tx.originalCurrency === 'USD'
+          ? `<span class="block text-[11px] font-bold text-indigo-700">$${Number(tx.originalAmount).toFixed(2)} USD (@${formatIDR(appState.settings.usdToIdrRate)})</span>`
+          : '';
+
+        return `
+          <tr class="hover:bg-slate-50/90 transition">
+            <td class="py-3.5 px-5 whitespace-nowrap">
+              <div class="font-extrabold text-xs text-slate-800">${formatDateShortIndo(tx.date)}</div>
+              <div class="mt-1">${buildCycleBadge(tx)}</div>
+            </td>
+            <td class="py-3.5 px-4 font-bold text-slate-900 max-w-xs">${tx.desc}</td>
+            <td class="py-3.5 px-4 whitespace-nowrap">${getPlatformBadgeHtml(tx.platform)}</td>
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">
+                <i data-lucide="${tx.accountEmail === 'Manual' ? 'pen-tool' : 'mail'}" class="w-3 h-3 text-slate-500"></i>
+                ${tx.accountEmail}
+              </span>
+            </td>
+            <td class="py-3.5 px-4 text-xs font-bold text-slate-600 whitespace-nowrap">${tx.category}</td>
+            <td class="py-3.5 px-4 text-right whitespace-nowrap">
+              <span class="font-extrabold ${isIncome ? 'text-emerald-600' : 'text-slate-900'}">
+                ${isIncome ? '+ ' : ''}${formatIDR(tx.amountIdr)}
+              </span>
+              ${usdNote}
+            </td>
+            <td class="py-3.5 px-5 text-center whitespace-nowrap">
+              <div class="inline-flex items-center gap-1">
+                <button type="button" onclick="openTxModal('${tx.id}')" title="Edit Transaksi" class="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-xl text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition">
+                  <i data-lucide="pencil" class="w-4 h-4"></i>
+                </button>
+                <button type="button" onclick="confirmDeleteTx('${tx.id}')" title="Hapus Transaksi" class="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function renderCharts(expenseTxs) {
+      const shortLabel = formatPeriodShort(activeReportingPeriod);
+      document.getElementById('chart-cat-period-pill').textContent = shortLabel;
+      document.getElementById('chart-plat-period-pill').textContent = shortLabel;
+
+      // 1. Category Doughnut Chart
+      const catCanvas = document.getElementById('categoryDoughnutChart');
+      if (categoryChartInstance) categoryChartInstance.destroy();
+
+      const catTotals = {};
+      expenseTxs.forEach(t => {
+        catTotals[t.category] = (catTotals[t.category] || 0) + Number(t.amountIdr);
+      });
+
+      const catLabels = Object.keys(catTotals);
+      const catValues = Object.values(catTotals);
+      const catColors = ['#059669', '#0284c7', '#f59e0b', '#6366f1', '#ec4899', '#14b8a6', '#64748b'];
+
+      categoryChartInstance = new Chart(catCanvas, {
+        type: 'doughnut',
+        data: {
+          labels: catLabels.length > 0 ? catLabels : ['Belum ada pengeluaran'],
+          datasets: [{
+            data: catValues.length > 0 ? catValues : [1],
+            backgroundColor: catValues.length > 0 ? catColors.slice(0, catLabels.length) : ['#e2e8f0'],
+            borderWidth: 2,
+            borderColor: '#ffffff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '62%',
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { usePointStyle: true, padding: 12, font: { family: 'Plus Jakarta Sans', size: 11 } }
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => catValues.length > 0 ? ` ${ctx.label}: ${formatIDR(ctx.raw)}` : ' Belum ada data'
+              }
+            }
+          }
+        }
+      });
+
+      // 2. Platform Bar Chart
+      const platCanvas = document.getElementById('platformBarChart');
+      if (platformChartInstance) platformChartInstance.destroy();
+
+      const platTotals = {};
+      expenseTxs.forEach(t => {
+        platTotals[t.platform] = (platTotals[t.platform] || 0) + Number(t.amountIdr);
+      });
+
+      const platSorted = Object.entries(platTotals).sort((a, b) => b[1] - a[1]);
+      const platLabels = platSorted.map(p => p[0]);
+      const platValues = platSorted.map(p => p[1]);
+
+      const platformColorMap = {
+        'Tokopedia': '#03AC0E',
+        'Shopee': '#EE4D2D',
+        'Traveloka': '#0194F3',
+        'PayPal': '#003087',
+        'BCA': '#0060AF',
+        'BNI': '#F15A23',
+        'Mandiri': '#003D79',
+        'BRI': '#00529C',
+        'E-Wallet': '#7C3AED',
+        'Digital & Tagihan': '#0891B2',
+        'Manual': '#475569'
+      };
+
+      platformChartInstance = new Chart(platCanvas, {
+        type: 'bar',
+        data: {
+          labels: platLabels.length > 0 ? platLabels : ['Belum ada data'],
+          datasets: [{
+            label: 'Pengeluaran (IDR)',
+            data: platValues.length > 0 ? platValues : [0],
+            backgroundColor: platLabels.map(p => platformColorMap[p] || '#059669'),
+            borderRadius: 8,
+            maxBarThickness: 44
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => ` Total: ${formatIDR(ctx.raw)}`
+              }
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { font: { family: 'Plus Jakarta Sans', size: 11, weight: 'bold' } } },
+            y: {
+              border: { display: false },
+              ticks: {
+                font: { size: 10 },
+                callback: (v) => v >= 1000000 ? 'Rp ' + (v / 1000000).toFixed(1) + 'jt' : 'Rp ' + (v / 1000) + 'rb'
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 10. MODAL: ADD / EDIT TRANSACTION
+    // =========================================================================
+    function openTxModal(editId = '') {
+      const form = document.getElementById('tx-modal-form');
+      form.reset();
+      document.getElementById('edit-tx-id').value = editId;
+
+      if (editId) {
+        const tx = appState.transactions.find(t => t.id === editId);
+        if (!tx) return;
+        document.getElementById('tx-modal-title').textContent = 'Edit Transaksi';
+        document.getElementById('modal-tx-date').value = tx.date;
+        setModalTxType(tx.type);
+        document.getElementById('modal-tx-platform').value = tx.platform;
+        document.getElementById('modal-tx-category').value = tx.category;
+        document.getElementById('modal-tx-desc').value = tx.desc;
+        document.getElementById('modal-tx-currency').value = tx.originalCurrency || 'IDR';
+        document.getElementById('modal-tx-amount').value = tx.originalAmount || tx.amountIdr;
+      } else {
+        document.getElementById('tx-modal-title').textContent = '+ Transaksi Manual';
+        document.getElementById('modal-tx-date').value = getTodayISO();
+        setModalTxType('OUT');
+        document.getElementById('modal-tx-platform').value = 'Manual';
+        document.getElementById('modal-tx-category').value = 'Belanja Online & Harian';
+        document.getElementById('modal-tx-currency').value = 'IDR';
+      }
+
+      onModalCurrencyChange();
+      updateModalCyclePreview();
+      openModal('tx-modal');
+    }
+
+    function setModalTxDateOffset(offset) {
+      document.getElementById('modal-tx-date').value = getOffsetDateISO(offset);
+      updateModalCyclePreview();
+    }
+
+    function updateModalCyclePreview() {
+      const dateVal = document.getElementById('modal-tx-date').value || getTodayISO();
+      const repPeriod = getReportingPeriod(dateVal, appState.settings.cycleStartDay);
+      document.getElementById('tx-modal-cycle-preview').textContent =
+        `Masuk ke Siklus Laporan: ${formatPeriodFull(repPeriod)} (Gajian Tgl ${appState.settings.cycleStartDay})`;
+    }
+
+    function setModalTxType(type) {
+      modalTxType = type;
+      const btnOut = document.getElementById('modal-type-out');
+      const btnIn = document.getElementById('modal-type-in');
+      if (type === 'OUT') {
+        btnOut.className = 'min-h-[44px] rounded-xl border-2 border-rose-500 bg-rose-50 text-rose-900 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5';
+        btnIn.className = 'min-h-[44px] rounded-xl border border-slate-200 bg-white text-slate-600 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5';
+      } else {
+        btnIn.className = 'min-h-[44px] rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-950 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5';
+        btnOut.className = 'min-h-[44px] rounded-xl border border-slate-200 bg-white text-slate-600 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5';
+        document.getElementById('modal-tx-category').value = 'Gaji & Pemasukan';
+      }
+    }
+
+    function onModalCurrencyChange() {
+      const curr = document.getElementById('modal-tx-currency').value;
+      const amt = parseFloat(document.getElementById('modal-tx-amount').value) || 0;
+      const hint = document.getElementById('modal-usd-conversion-hint');
+
+      if (curr === 'USD') {
+        const idrVal = Math.round(amt * (Number(appState.settings.usdToIdrRate) || 15850));
+        hint.textContent = `Konversi IDR (@${formatIDR(appState.settings.usdToIdrRate)}): ${formatIDR(idrVal)}`;
+        hint.classList.remove('hidden');
+      } else {
+        hint.classList.add('hidden');
+      }
+    }
+
+    document.getElementById('tx-modal-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const editId = document.getElementById('edit-tx-id').value;
+      const date = document.getElementById('modal-tx-date').value || getTodayISO();
+      const platform = document.getElementById('modal-tx-platform').value;
+      const category = document.getElementById('modal-tx-category').value;
+      const desc = document.getElementById('modal-tx-desc').value.trim();
+      const curr = document.getElementById('modal-tx-currency').value;
+      const rawAmt = parseFloat(document.getElementById('modal-tx-amount').value) || 0;
+
+      if (!desc || rawAmt <= 0) {
+        showToast('Mohon lengkapi deskripsi dan nominal yang valid.', 'warning');
+        return;
+      }
+
+      const amountIdr = curr === 'USD'
+        ? Math.round(rawAmt * (Number(appState.settings.usdToIdrRate) || 15850))
+        : Math.round(rawAmt);
+
+      if (editId) {
+        const idx = appState.transactions.findIndex(t => t.id === editId);
+        if (idx !== -1) {
+          appState.transactions[idx] = {
+            ...appState.transactions[idx],
+            date,
+            type: modalTxType,
+            platform,
+            category,
+            desc,
+            amountIdr,
+            originalCurrency: curr,
+            originalAmount: rawAmt
+          };
+        }
+        showToast('Perubahan transaksi berhasil disimpan!', 'success');
+      } else {
+        appState.transactions.unshift({
+          id: 'tx-' + Date.now(),
+          date,
+          type: modalTxType,
+          platform,
+          accountEmail: 'Manual',
+          category,
+          desc,
+          amountIdr,
+          originalCurrency: curr,
+          originalAmount: rawAmt
+        });
+        showToast(`Transaksi ditambahkan ke siklus ${formatPeriodFull(getReportingPeriod(date))}!`, 'success');
+      }
+
+      saveState();
+      closeModal('tx-modal');
+      populatePeriodSelector();
+      renderDashboard();
+    });
+
+    function confirmDeleteTx(id) {
+      showConfirmModal(
+        'Hapus Mutasi Transaksi?',
+        'Transaksi ini akan dihapus permanen dari laporan siklus.',
+        () => {
+          appState.transactions = appState.transactions.filter(t => t.id !== id);
+          saveState();
+          renderGmailAccountsPanel();
+          renderDashboard();
+          showToast('Transaksi berhasil dihapus.', 'info');
+        }
+      );
+    }
+
+    // =========================================================================
+    // 11. MODAL: PENGATURAN SIKLUS & GMAIL + JSON/CSV BACKUP
+    // =========================================================================
+    function openSettingsModal() {
+      document.getElementById('setting-cycle-day').value = appState.settings.cycleStartDay;
+      document.getElementById('setting-cycle-budget').value = appState.settings.cycleBudgetTarget;
+      document.getElementById('setting-usd-rate').value = appState.settings.usdToIdrRate;
+      document.getElementById('setting-anti-duplicate').checked = !!appState.settings.antiDuplicateCrossSource;
+      document.getElementById('setting-google-client-id').value = appState.settings.googleClientId || '';
+      previewSettingsCycle();
+      openModal('settings-modal');
+    }
+
+    function previewSettingsCycle() {
+      const val = Math.max(1, Math.min(31, parseInt(document.getElementById('setting-cycle-day').value, 10) || 30));
+      document.getElementById('preview-cycle-day-num').textContent = val;
+      const samplePeriod = getReportingPeriod('2026-11-30', val);
+      const range = getCycleDateRange(samplePeriod, val);
+      document.getElementById('preview-cycle-example').textContent =
+        `Contoh tgl 30 Nov 2026 -> masuk periode ${formatPeriodFull(samplePeriod)} (Siklus: ${formatDateShortIndo(range.startDate)} – ${formatDateShortIndo(range.endDate)})`;
+    }
+
+    function saveSettingsModal() {
+      const newCycleDay = Math.max(1, Math.min(31, parseInt(document.getElementById('setting-cycle-day').value, 10) || 30));
+      const newBudgetTarget = Math.max(0, Number(document.getElementById('setting-cycle-budget').value) || 0);
+      const newUsdRate = Math.max(1000, Number(document.getElementById('setting-usd-rate').value) || 15850);
+      const antiDup = document.getElementById('setting-anti-duplicate').checked;
+      const clientId = (document.getElementById('setting-google-client-id').value || '').trim();
+
+      const oldUsdRate = appState.settings.usdToIdrRate;
+
+      appState.settings.cycleStartDay = newCycleDay;
+      appState.settings.cycleBudgetTarget = newBudgetTarget;
+      appState.settings.usdToIdrRate = newUsdRate;
+      appState.settings.antiDuplicateCrossSource = antiDup;
+      appState.settings.googleClientId = clientId;
+
+      // Recalculate USD transactions if rate changed
+      if (oldUsdRate !== newUsdRate) {
+        appState.transactions.forEach(tx => {
+          if (tx.originalCurrency === 'USD' && tx.originalAmount > 0) {
+            tx.amountIdr = Math.round(Number(tx.originalAmount) * newUsdRate);
+          }
+        });
+      }
+
+      // Automatically switch activeReportingPeriod to match today's date under the new cycleStartDay
+      activeReportingPeriod = getReportingPeriod(getTodayISO(), newCycleDay);
+
+      saveState();
+      closeModal('settings-modal');
+      renderAll();
+      showToast(`Pengaturan disimpan! Seluruh transaksi dikelompokkan ulang berdasarkan gajian tanggal ${newCycleDay}.`, 'success');
+    }
+
+    function exportBackupJSON() {
+      const payload = JSON.stringify({
+        appName: 'FinTrack 2026 Multi-Gmail Cycle',
+        exportedAt: new Date().toISOString(),
+        state: appState
+      }, null, 2);
+
+      const blob = new Blob([payload], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `FinTrack_2026_Backup_${getTodayISO()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON berhasil diunduh.', 'success');
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const loaded = parsed.state ? parsed.state : parsed;
+          if (loaded && loaded.settings && Array.isArray(loaded.transactions)) {
+            appState = loaded;
+            saveState();
+            activeReportingPeriod = getReportingPeriod(getTodayISO(), appState.settings.cycleStartDay);
+            closeModal('settings-modal');
+            renderAll();
+            showToast('Backup JSON berhasil dipulihkan!', 'success');
+          } else {
+            showToast('Format JSON tidak valid.', 'error');
+          }
+        } catch (err) {
+          showToast('File JSON rusak atau tidak terbaca.', 'error');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function exportBackupCSV() {
+      const headers = ['Tanggal', 'Siklus Laporan', 'Tipe', 'Platform', 'Akun Gmail', 'Kategori', 'Deskripsi', 'Nominal IDR', 'Mata Uang Asli', 'Nominal Asli'];
+      const rows = appState.transactions.map(t => [
+        t.date,
+        formatPeriodFull(getReportingPeriod(t.date, appState.settings.cycleStartDay)),
+        t.type === 'IN' ? 'Pemasukan' : 'Pengeluaran',
+        `"${t.platform}"`,
+        `"${t.accountEmail}"`,
+        `"${t.category}"`,
+        `"${t.desc.replace(/"/g, '""')}"`,
+        t.amountIdr,
+        t.originalCurrency || 'IDR',
+        t.originalAmount || t.amountIdr
+      ]);
+      const csv = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `FinTrack_2026_Mutasi_${activeReportingPeriod}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('File CSV berhasil diunduh.', 'success');
+    }
+
+    function confirmResetDemoData() {
+      showConfirmModal(
+        'Reset ke Data Contoh Awal?',
+        'Seluruh transaksi akan dikembalikan ke data contoh awal (siklus gajian tanggal 30).',
+        () => {
+          appState.settings.cycleStartDay = 30;
+          appState.transactions = buildInitialSampleTransactions();
+          appState.gmailAccounts.forEach(a => { a.lastSync = null; a.processedIds = []; });
+          activeReportingPeriod = getReportingPeriod(getTodayISO(), 30);
+          saveState();
+          closeModal('settings-modal');
+          renderAll();
+          showToast('Data dikembalikan ke contoh awal.', 'info');
+        }
+      );
+    }
+
+    // =========================================================================
+    // 12. MODAL, CONFIRM & TOAST HELPERS
+    // =========================================================================
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+        lucide.createIcons();
+      }
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const themes = {
+        success: 'bg-emerald-950 text-white border-emerald-700',
+        error: 'bg-rose-950 text-white border-rose-700',
+        warning: 'bg-amber-950 text-white border-amber-700',
+        info: 'bg-slate-900 text-white border-slate-700'
+      };
+      const icons = {
+        success: 'check-circle-2',
+        error: 'x-circle',
+        warning: 'alert-circle',
+        info: 'info'
+      };
+
+      toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-2xl border shadow-xl text-xs sm:text-sm font-bold animate-fade-up ${themes[type] || themes.info}`;
+      toast.innerHTML = `
+        <i data-lucide="${icons[type] || 'info'}" class="w-4 h-4 shrink-0 text-emerald-300"></i>
+        <span class="flex-1 leading-snug">${message}</span>
+      `;
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 250);
+      }, 3800);
+    }
+
+    function showConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      const okBtn = document.getElementById('confirm-ok-btn');
+      const cancelBtn = document.getElementById('confirm-cancel-btn');
+
+      const cleanup = () => {
+        closeModal('confirm-modal');
+        okBtn.onclick = null;
+        cancelBtn.onclick = null;
+      };
+
+      cancelBtn.onclick = cleanup;
+      okBtn.onclick = () => {
+        cleanup();
+        onConfirm();
+      };
+
+      openModal('confirm-modal');
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
