@@ -219,10 +219,15 @@
           </div>
 
           <!-- Primary Gmail Sync Actions -->
-          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
+          <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5 shrink-0">
             <button type="button" id="btn-sync-all-gmail" onclick="syncAllGmailAccounts()" class="min-h-[44px] px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-950/50 transition flex items-center justify-center gap-2">
               <i data-lucide="refresh-cw" class="w-4 h-4"></i>
               <span>Sync Semua Akun Gmail</span>
+            </button>
+
+            <button type="button" onclick="runCleanupDuplicatesNow()" class="min-h-[44px] px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white font-extrabold text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-2">
+              <i data-lucide="git-merge" class="w-4 h-4"></i>
+              <span>Rapikan / Gabungkan Transaksi Dobel</span>
             </button>
 
             <button type="button" onclick="runDemoSyncTwoAccounts()" class="min-h-[44px] px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-[0.99] border border-slate-600 text-amber-300 font-extrabold text-xs sm:text-sm transition flex items-center justify-center gap-2">
@@ -230,6 +235,20 @@
               <span>Simulasi Sync Demo (2 Akun)</span>
             </button>
           </div>
+        </div>
+
+        <!-- Dismissible Reconciliation & Cleanup Summary Banner -->
+        <div id="reconcile-summary-banner" class="hidden mt-4 p-3.5 rounded-xl bg-emerald-950/90 border border-emerald-500/40 text-emerald-100 flex items-start justify-between gap-3 animate-fade-up">
+          <div class="flex items-start gap-2.5">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>
+            <div class="text-xs leading-relaxed">
+              <p id="reconcile-summary-title" class="font-extrabold text-white">Rekonsiliasi Selesai</p>
+              <p id="reconcile-summary-detail" class="text-emerald-200 mt-0.5"></p>
+            </div>
+          </div>
+          <button type="button" onclick="hideReconcileBanner()" aria-label="Tutup ringkasan" class="min-h-[32px] min-w-[32px] flex items-center justify-center rounded-lg text-emerald-300 hover:text-white hover:bg-emerald-900/60 shrink-0">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
         </div>
       </div>
 
@@ -362,16 +381,17 @@
             <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 cursor-pointer min-h-[42px]">
               <input type="checkbox" id="filter-all-periods-toggle" onchange="renderDashboard()" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500" />
               <span>Tampilkan Semua Periode</span>
-            </label>
-            <button type="button" onclick="openTxModal()" class="min-h-[42px] px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition flex items-center gap-1.5 shrink-0">
-              <i data-lucide="plus" class="w-4 h-4"></i>
-              <span>Tambah</span>
-            </button>
-          </div>
-        </div>
+        <!-- 6 Filters Grid: Tipe Sumber, Akun Gmail, Platform, Kategori, Tipe, Search -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
+          <!-- Filter 0: Tipe Sumber -->
+          <select id="filter-source-group" onchange="renderDashboard()" class="min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs sm:text-sm font-bold text-slate-800 outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="ALL">Semua Tipe Sumber</option>
+            <option value="BANK">Bank & Kartu Kredit</option>
+            <option value="ECOMMERCE">E-Commerce & Travel</option>
+            <option value="WALLET_PAYPAL">PayPal & E-Wallet</option>
+            <option value="MANUAL">Input Manual</option>
+          </select>
 
-        <!-- 5 Filters Grid: Akun Gmail, Platform, Kategori, Tipe, Search -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
           <!-- Filter 1: Akun Gmail -->
           <select id="filter-account" onchange="renderDashboard()" class="min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs sm:text-sm font-bold text-slate-800 outline-none focus:ring-2 focus:ring-emerald-500">
             <option value="ALL">Semua Akun Sumber</option>
@@ -616,70 +636,70 @@
           </div>
 
           <div>
-            <label for="setting-usd-rate" class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-1.5">
-              Kurs USD ke IDR (PayPal / Valas)
-            </label>
-            <input type="number" id="setting-usd-rate" min="1000" step="50" value="15850" class="min-h-[44px] w-full px-3.5 py-2 rounded-xl border border-slate-300 font-extrabold text-slate-900 outline-none focus:ring-2 focus:ring-emerald-500" />
-            <p class="text-[11px] text-slate-400 mt-1">Otomatis mengonversi tagihan PayPal USD ke Rupiah.</p>
-          </div>
-        </div>
-
-        <!-- 3. Deteksi Duplikat Lintas Sumber -->
-        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
-          <div>
-            <p class="font-extrabold text-slate-900 text-xs sm:text-sm">Deteksi Duplikat Lintas Sumber (Bank & E-Commerce)</p>
-            <p class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">
-              Mencegah pencatatan ganda jika struk Shopee/Tokopedia dan mutasi Kartu Kredit Bank muncul di tanggal & nominal yang sama.
+        <!-- 3. Pengaturan Sumber & Anti-Dobel (Bank vs E-Commerce) -->
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-xs font-extrabold uppercase tracking-wider text-slate-800">
+              3. Pengaturan Sumber & Anti-Dobel (Bank vs E-Commerce)
             </p>
+            <span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-[10px] font-extrabold">Anti-Dobel</span>
           </div>
-          <label class="relative inline-flex items-center cursor-pointer min-h-[44px] shrink-0">
-            <input type="checkbox" id="setting-anti-duplicate" class="sr-only peer" checked>
-            <div class="w-11 h-6 bg-slate-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[12px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
-          </label>
-        </div>
 
-        <!-- 4. Google OAuth 2.0 Web Client ID -->
-        <div class="space-y-1.5">
-          <label for="setting-google-client-id" class="block text-xs font-extrabold uppercase tracking-wider text-slate-600">
-            Google OAuth 2.0 Web Client ID (Untuk Gmail API)
-          </label>
-          <input type="text" id="setting-google-client-id" placeholder="1234567890-abcxyz.apps.googleusercontent.com" class="min-h-[44px] w-full px-3.5 py-2 rounded-xl border border-slate-300 font-mono text-xs focus:ring-2 focus:ring-emerald-500 outline-none" />
-          <details class="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200 mt-1.5">
-            <summary class="font-extrabold text-slate-800 cursor-pointer">Panduan Setup Google OAuth untuk 2 Akun Gmail</summary>
-            <ol class="list-decimal ml-4 mt-2 space-y-1 text-[11px] leading-relaxed">
-              <li>Buka <strong>Google Cloud Console</strong> &rarr; aktifkan <strong>Gmail API</strong>.</li>
-              <li>Pada <strong>OAuth consent screen</strong> (mode Testing), daftarkan <code>sihabbudin.asrof@gmail.com</code> dan <code>sgenk878@gmail.com</code> sebagai <em>Test users</em>.</li>
-              <li>Buat <strong>OAuth client ID (Web application)</strong>, salin Client ID-nya ke kolom di atas, lalu klik <strong>Hubungkan Akun</strong> pada masing-masing kartu Gmail.</li>
-            </ol>
-          </details>
-        </div>
-
-        <!-- Save Settings Button -->
-        <button type="button" onclick="saveSettingsModal()" class="min-h-[48px] w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-md transition">
-          Simpan Pengaturan & Kelompokkan Ulang
-        </button>
-
-        <!-- 5. Backup & Restore JSON / CSV -->
-        <div class="pt-4 border-t border-slate-200 space-y-2.5">
-          <p class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Cadangan & Pemulihan Data (JSON / CSV)</p>
-          <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="exportBackupJSON()" class="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold transition">
-              <i data-lucide="download" class="w-4 h-4 text-indigo-600"></i>
-              <span>Ekspor JSON Backup</span>
-            </button>
-            <label class="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold transition cursor-pointer">
-              <i data-lucide="upload" class="w-4 h-4 text-emerald-600"></i>
-              <span>Impor JSON Backup</span>
-              <input type="file" accept=".json" class="hidden" onchange="importBackupJSON(event)" />
+          <!-- Radio Mode Options -->
+          <div class="space-y-2">
+            <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 bg-white hover:border-emerald-400 cursor-pointer transition">
+              <input type="radio" name="setting-source-mode" value="BANK_PRIMARY_SMART" class="mt-1 w-4 h-4 text-emerald-600 focus:ring-emerald-500" checked />
+              <div class="text-xs leading-relaxed">
+                <p class="font-extrabold text-slate-900">Bank Utama + E-Commerce Pelengkap (Smart Dedupe)</p>
+                <p class="text-slate-500 mt-0.5">
+                  Mutasi Bank/CC menjadi sumber utama (termasuk biaya admin bank). Struk Tokopedia/Shopee hanya dicatat jika <strong>tidak ada</strong> mutasi bank di tanggal &plusmn;1 hari, atau otomatis digabung ke detail mutasi bank.
+                </p>
+              </div>
             </label>
-            <button type="button" onclick="exportBackupCSV()" class="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold transition">
-              <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i>
-              <span>Unduh CSV (Excel)</span>
-            </button>
+
+            <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 bg-white hover:border-emerald-400 cursor-pointer transition">
+              <input type="radio" name="setting-source-mode" value="BANK_ONLY" class="mt-1 w-4 h-4 text-emerald-600 focus:ring-emerald-500" />
+              <div class="text-xs leading-relaxed flex-1">
+                <p class="font-extrabold text-slate-900">Hanya Mutasi Bank & Kartu Kredit (Bank-Only)</p>
+                <p class="text-slate-500 mt-0.5">
+                  Mengabaikan seluruh email struk toko online (Tokopedia, Shopee, Traveloka, dll.) saat sinkronisasi dan menyembunyikannya dari ringkasan aktif.
+                </p>
+                <label class="mt-2 inline-flex items-center gap-2 text-slate-700 font-bold cursor-pointer min-h-[34px]">
+                  <input type="checkbox" id="setting-include-paypal-ewallet" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500" checked />
+                  <span>Tetap sertakan PayPal / E-Wallet non-bank</span>
+                </label>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 bg-white hover:border-emerald-400 cursor-pointer transition">
+              <input type="radio" name="setting-source-mode" value="ALL_SOURCES" class="mt-1 w-4 h-4 text-emerald-600 focus:ring-emerald-500" />
+              <div class="text-xs leading-relaxed">
+                <p class="font-extrabold text-slate-900">Semua Sumber (Tanpa Penggabungan)</p>
+                <p class="text-slate-500 mt-0.5">
+                  Mencatat seluruh mutasi Bank dan struk E-Commerce secara terpisah tanpa penggabungan otomatis.
+                </p>
+              </div>
+            </label>
           </div>
-          <div>
-            <button type="button" onclick="confirmResetDemoData()" class="min-h-[38px] text-xs font-bold text-rose-600 hover:text-rose-700 underline decoration-dotted">
-              Reset ke Data Contoh Awal
+
+          <!-- Admin Fee Tolerance Input -->
+          <div class="pt-1">
+            <label for="setting-admin-tolerance" class="block text-xs font-extrabold text-slate-700 mb-1">
+              Toleransi Biaya Admin Bank (Rp) <span class="font-normal text-slate-500">(0 – 50.000)</span>
+            </label>
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+              <input type="number" id="setting-admin-tolerance" min="0" max="50000" step="500" value="10000" class="min-h-[44px] w-full sm:w-44 px-3.5 py-2 rounded-xl border border-slate-300 bg-white font-extrabold text-slate-900 outline-none focus:ring-2 focus:ring-emerald-500" />
+              <p class="text-[11px] text-slate-500 leading-snug">
+                Contoh: Tokopedia Rp 150.000 + BCA VA Rp 151.000 (selisih admin Rp 1.000 &le; toleransi) otomatis digabung menjadi 1 transaksi Rp 151.000.
+              </p>
+            </div>
+          </div>
+
+          <!-- One-Click Cleanup Button Inside Settings -->
+          <div class="pt-1">
+            <button type="button" onclick="runCleanupDuplicatesNow()" class="min-h-[44px] w-full px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition flex items-center justify-center gap-2 shadow-sm">
+              <i data-lucide="git-merge" class="w-4 h-4"></i>
+              <span>Rapikan / Gabungkan Transaksi Dobel Sekarang</span>
             </button>
           </div>
         </div>
@@ -709,10 +729,12 @@
     // Persistent App State
     let appState = {
       settings: {
-        cycleStartDay: 30,             // Default payday = 30
-        cycleBudgetTarget: 15000000,   // Default monthly cycle budget target
-        usdToIdrRate: 15850,           // Configurable USD -> IDR exchange rate
-        antiDuplicateCrossSource: true,
+        cycleStartDay: 30,                   // Default payday = 30
+        cycleBudgetTarget: 15000000,         // Default monthly cycle budget target
+        usdToIdrRate: 15850,                 // Configurable USD -> IDR exchange rate
+        sourcePriorityMode: 'BANK_PRIMARY_SMART', // 'BANK_PRIMARY_SMART' | 'BANK_ONLY' | 'ALL_SOURCES'
+        adminFeeTolerance: 10000,            // Default Rp 10.000 tolerance for bank admin fees
+        includePaypalEwalletInBankOnly: true,
         googleClientId: ''
       },
       gmailAccounts: [
@@ -722,19 +744,27 @@
       transactions: []
     };
 
-    // Runtime OAuth tokens per Gmail account (not stored in plain localStorage for security)
-    let runtimeTokensByEmail = {};
-    let activeReportingPeriod = '2026-12';
-    let modalTxType = 'OUT';
-    let categoryChartInstance = null;
-    let platformChartInstance = null;
+    const BANK_PLATFORMS = ['BCA', 'BNI', 'Mandiri', 'BRI', 'SeaBank', 'Bank Jago', 'CIMB Niaga', 'Permata', 'BSI', 'Jenius', 'Bank'];
+    const ECOMMERCE_PLATFORMS = ['Tokopedia', 'Shopee', 'Blibli', 'Lazada', 'Zalora', 'Bukalapak', 'Traveloka', 'Tiket.com', 'KAI Access', 'Grab', 'Gojek', 'Agoda', 'AirAsia', 'Digital & Tagihan'];
+    const WALLET_PAYPAL_PLATFORMS = ['PayPal', 'E-Wallet'];
+    const KNOWN_MERCHANT_KEYWORDS = [
+      'TOKOPEDIA', 'SHOPEE', 'TRAVELOKA', 'BLIBLI', 'TIKET.COM', 'TIKET', 'LAZADA',
+      'PAYPAL', 'BUKALAPAK', 'ZALORA', 'GRAB', 'GOJEK', 'AGODA', 'AIRASIA', 'KAI',
+      'GOPAY', 'OVO', 'DANA', 'LINKAJA', 'PLN', 'INDIHOME', 'NETFLIX', 'SPOTIFY'
+    ];
 
-    // =========================================================================
-    // 2. DYNAMIC PAYDAY CYCLE ENGINE (TANGGAL GAJIAN 1 - 31)
-    // =========================================================================
-    function getTodayISO() {
-      const now = new Date();
-      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    function getSourceGroup(platform) {
+      if (BANK_PLATFORMS.includes(platform)) return 'BANK';
+      if (ECOMMERCE_PLATFORMS.includes(platform)) return 'ECOMMERCE';
+      if (WALLET_PAYPAL_PLATFORMS.includes(platform)) return 'WALLET_PAYPAL';
+      return 'MANUAL';
+    }
+
+    function daysBetweenISO(dateA, dateB) {
+      if (!dateA || !dateB) return 999;
+      const d1 = new Date(dateA + 'T00:00:00');
+      const d2 = new Date(dateB + 'T00:00:00');
+      return Math.abs(Math.round((d1 - d2) / (1000 * 60 * 60 * 24)));
     }
 
     function getOffsetDateISO(offsetDays) {
@@ -932,14 +962,23 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && parsed.settings && Array.isArray(parsed.transactions)) {
+            // Migrate legacy antiDuplicateCrossSource boolean if present
+            let migratedMode = parsed.settings.sourcePriorityMode;
+            if (!migratedMode) {
+              migratedMode = parsed.settings.antiDuplicateCrossSource === false ? 'ALL_SOURCES' : 'BANK_PRIMARY_SMART';
+            }
+
             appState = {
               settings: {
                 cycleStartDay: 30,
                 cycleBudgetTarget: 15000000,
                 usdToIdrRate: 15850,
-                antiDuplicateCrossSource: true,
+                sourcePriorityMode: migratedMode,
+                adminFeeTolerance: 10000,
+                includePaypalEwalletInBankOnly: true,
                 googleClientId: '',
-                ...parsed.settings
+                ...parsed.settings,
+                sourcePriorityMode: migratedMode
               },
               gmailAccounts: Array.isArray(parsed.gmailAccounts) && parsed.gmailAccounts.length > 0
                 ? parsed.gmailAccounts
@@ -1063,9 +1102,19 @@
       const grid = document.getElementById('gmail-accounts-grid');
       if (!grid) return;
 
-      document.getElementById('dedup-status-badge').innerHTML = appState.settings.antiDuplicateCrossSource
-        ? `<i data-lucide="shield-check" class="w-3 h-3 text-emerald-400"></i> Anti-Duplikat Bank & E-Commerce: AKTIF`
-        : `<i data-lucide="shield-off" class="w-3 h-3 text-amber-400"></i> Anti-Duplikat Lintas Sumber: NONAKTIF`;
+      const mode = appState.settings.sourcePriorityMode || 'BANK_PRIMARY_SMART';
+      const tol = Number(appState.settings.adminFeeTolerance) || 0;
+      let modeBadgeHtml = '';
+
+      if (mode === 'BANK_PRIMARY_SMART') {
+        modeBadgeHtml = `<i data-lucide="shield-check" class="w-3 h-3 text-emerald-400"></i> Bank Utama + E-Commerce Pelengkap (Toleransi Admin ${formatIDR(tol)})`;
+      } else if (mode === 'BANK_ONLY') {
+        modeBadgeHtml = `<i data-lucide="landmark" class="w-3 h-3 text-sky-400"></i> Mode Bank-Only (${appState.settings.includePaypalEwalletInBankOnly ? '+ PayPal/E-Wallet' : 'Hanya Bank/CC'})`;
+      } else {
+        modeBadgeHtml = `<i data-lucide="layers" class="w-3 h-3 text-amber-400"></i> Semua Sumber (Tanpa Penggabungan)`;
+      }
+
+      document.getElementById('dedup-status-badge').innerHTML = modeBadgeHtml;
 
       grid.innerHTML = appState.gmailAccounts.map((acc, idx) => {
         const isConnected = !!runtimeTokensByEmail[acc.email];
@@ -1266,13 +1315,134 @@
       lucide.createIcons();
 
       let totalAdded = 0;
-      let totalDuplicatesBlocked = 0;
+      let totalMergedOrSkipped = 0;
 
       for (const acc of connectedAccounts) {
         const res = await syncSingleGmailAccount(acc.email, null, false);
         totalAdded += res.added;
-        totalDuplicatesBlocked += res.duplicatesBlocked;
+        totalMergedOrSkipped += res.mergedOrSkipped;
       }
+
+      btn.disabled = false;
+      btn.innerHTML = origHtml;
+      lucide.createIcons();
+
+      let msg = `Sinkronisasi selesai: ${totalAdded} transaksi baru ditambahkan.`;
+      if (totalMergedOrSkipped > 0) {
+        msg += ` (${totalMergedOrSkipped} struk dobel digabung/disaring)`;
+        showReconcileBanner(
+          `Sinkronisasi Selesai • ${totalMergedOrSkipped} Duplikat Ditangani`,
+          `${totalAdded} transaksi baru dicatat dan ${totalMergedOrSkipped} transaksi dobel E-Commerce/Bank otomatis digabung atau disaring sesuai mode sumber aktif.`
+        );
+      }
+      showToast(msg, totalAdded > 0 ? 'success' : 'info');
+    }
+
+    async function syncSingleGmailAccount(email, btnIdx = null, notifyIndividually = true) {
+      const token = runtimeTokensByEmail[email];
+      if (!token) {
+        if (notifyIndividually) showToast(`Akun ${email} belum terhubung.`, 'warning');
+        return { added: 0, mergedOrSkipped: 0 };
+      }
+
+      const accObj = appState.gmailAccounts.find(a => a.email === email);
+      if (!accObj) return { added: 0, mergedOrSkipped: 0 };
+      if (!Array.isArray(accObj.processedIds)) accObj.processedIds = [];
+
+      let btnEl = null;
+      let origBtnHtml = '';
+      if (btnIdx !== null) {
+        btnEl = document.getElementById(`btn-sync-acc-${btnIdx}`);
+        if (btnEl) {
+          origBtnHtml = btnEl.innerHTML;
+          btnEl.disabled = true;
+          btnEl.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i><span>Memindai...</span>`;
+          lucide.createIcons();
+        }
+      }
+
+      let added = 0;
+      let mergedOrSkipped = 0;
+
+      try {
+        const q = encodeURIComponent(GMAIL_SEARCH_QUERY);
+        const listRes = await fetch(`https://gmail.googleapis.com/gmail/v1/users/me/messages?q=${q}&maxResults=25`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+
+        if (!listRes.ok) {
+          if (listRes.status === 401) {
+            delete runtimeTokensByEmail[email];
+            renderGmailAccountsPanel();
+          }
+          throw new Error(`HTTP ${listRes.status}`);
+        }
+
+        const listData = await listRes.json();
+        const messages = listData.messages || [];
+        const processedSet = new Set(accObj.processedIds);
+        const newMessages = messages.filter(m => !processedSet.has(m.id));
+
+        for (const msgMeta of newMessages) {
+          const msgRes = await fetch(`https://gmail.googleapis.com/gmail/v1/users/me/messages/${msgMeta.id}?format=full`, {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          if (!msgRes.ok) continue;
+
+          const msgFull = await msgRes.json();
+          const headers = msgFull.payload?.headers || [];
+          const subject = headers.find(h => h.name.toLowerCase() === 'subject')?.value || '';
+          const from = headers.find(h => h.name.toLowerCase() === 'from')?.value || '';
+          const internalDateMs = Number(msgFull.internalDate) || Date.now();
+          const fallbackDate = new Date(internalDateMs).toISOString().slice(0, 10);
+
+          const bodyText = extractGmailPlainAndTableText(msgFull.payload);
+          const parsed = parseMultiPlatformEmail({
+            accountEmail: email,
+            from,
+            subject,
+            bodyText,
+            fallbackDate
+          });
+
+          accObj.processedIds.push(msgMeta.id);
+
+          if (parsed) {
+            const insertRes = tryAddTransactionWithDeduplication(parsed);
+            if (insertRes.inserted) {
+              added++;
+            } else {
+              mergedOrSkipped++;
+            }
+          }
+        }
+
+        accObj.lastSync = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
+        accObj.syncedCount = appState.transactions.filter(t => t.accountEmail === email).length;
+        saveState();
+        populatePeriodSelector();
+        renderGmailAccountsPanel();
+        renderDashboard();
+
+        if (notifyIndividually) {
+          let toastMsg = `${email}: ${added} transaksi baru ditemukan.`;
+          if (mergedOrSkipped > 0) toastMsg += ` (${mergedOrSkipped} dobel digabung/disaring)`;
+          showToast(toastMsg, added > 0 ? 'success' : 'info');
+        }
+      } catch (err) {
+        if (notifyIndividually) {
+          showToast(`Gagal menyinkronkan ${email}. Coba hubungkan ulang akun.`, 'error');
+        }
+      } finally {
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.innerHTML = origBtnHtml;
+          lucide.createIcons();
+        }
+      }
+
+      return { added, mergedOrSkipped };
+    }
 
       btn.disabled = false;
       btn.innerHTML = origHtml;
@@ -1437,17 +1607,515 @@
     }
 
     // =========================================================================
-    // 7. SMART MULTI-PLATFORM PARSER & CROSS-SOURCE DEDUPLICATION
+    // 7. SMART MULTI-PLATFORM PARSER & CROSS-SOURCE RECONCILIATION
     // =========================================================================
-    function isPromotionalEmailWithoutPayment(subject, bodyText) {
+    function isPromotionalEmailWithoutPayment(from, subject, bodyText) {
+      const senderLower = (from || '').toLowerCase();
+      // Strict sender blocklist for known marketing/promo senders
+      const blockedSenders = [
+        'informasi@klikbca.com',
+        'info@loyalty.bliblitiket.com',
+        'promo@',
+        'newsletter@',
+        'marketing@',
+        'info@promo'
+      ];
+      if (blockedSenders.some(s => senderLower.includes(s))) {
+        return true;
+      }
+
       const hay = `${subject} ${bodyText}`.toUpperCase();
-      const promoSignals = /(VOUCHER GRATIS|KLAIM KUPON|CASHBACK HINGGA|DISKON S\.D|FLASH SALE|KOIN SHOPEE|TOKOPOINTS|PROMO SPESIAL|PENAWARAN TERBATAS|JANGAN LEWATKAN|GRATIS ONGKIR MIN)/;
-      const paymentSignals = /(PEMBAYARAN BERHASIL|PAYMENT RECEIVED|RECEIPT FOR YOUR PAYMENT|TRANSAKSI BERHASIL|PESANAN DIBAYAR|TOTAL PEMBAYARAN|NOMINAL TRANSAKSI|SEJUMLAH\s*:|TRANSFER BERHASIL|E-TICKET|INVOICE\s*#|BUKTI TRANSAKSI)/;
+      const promoSignals = /(DISKON HINGGA|DISKON S\.D|VOUCHER|CASHBACK POINT|CASHBACK HINGGA|BERBURU PROMO|DAPATKAN TIKET|PROMO SPESIAL|KLAIM KUPON|FLASH SALE|KOIN SHOPEE|TOKOPOINTS|PENAWARAN TERBATAS|JANGAN LEWATKAN|GRATIS ONGKIR MIN|HADIAH LANGSUNG)/;
+      const paymentSignals = /(PEMBAYARAN BERHASIL|PAYMENT RECEIVED|RECEIPT FOR YOUR PAYMENT|TRANSAKSI BERHASIL|PESANAN DIBAYAR|TOTAL DEBET|TOTAL PEMBAYARAN|TOTAL TRANSAKSI|NOMINAL TRANSAKSI|SEJUMLAH\s*:|TRANSFER BERHASIL|MUTASI REKENING|BUKTI TRANSAKSI|CREDIT CARD TRANSACTION NOTIFICATION|DEBIT CARD TRANSACTION)/;
 
       if (promoSignals.test(hay) && !paymentSignals.test(hay)) {
         return true;
       }
       return false;
+    }
+
+    function extractBankDestinationMerchant(rawText) {
+      const upper = (rawText || '').toUpperCase();
+      for (const kw of KNOWN_MERCHANT_KEYWORDS) {
+        if (upper.includes(kw)) {
+          if (kw === 'TIKET.COM' || kw === 'TIKET') return 'Tiket.com';
+          if (kw === 'KAI') return 'KAI Access';
+          if (kw === 'PLN') return 'PLN';
+          if (kw === 'PAYPAL') return 'PayPal';
+          if (kw === 'GOPAY') return 'GoPay';
+          if (kw === 'OVO') return 'OVO';
+          if (kw === 'DANA') return 'DANA';
+          return kw.charAt(0) + kw.slice(1).toLowerCase();
+        }
+      }
+      return '';
+    }
+
+    function detectPlatformAndCategory(from, subject, bodyText) {
+      const fromUpper = (from || '').toUpperCase();
+      const hay = `${from} ${subject} ${bodyText}`.toUpperCase();
+
+      // Check Bank senders FIRST so a BCA Virtual Account transfer to Tokopedia is classified as BCA (Bank)
+      const isBankSender = /(KLIKBCA|KARTUKREDITBCA|BCA\.CO\.ID|BNICREDITCARD|BNI\.CO\.ID|BANKMANDIRI\.CO\.ID|BRI\.CO\.ID|SEABANK\.CO\.ID|JAGO\.COM|CIMBNIAGA\.CO\.ID|PERMATABANK\.CO\.ID|BANKBSI\.CO\.ID|JENIUS\.COM)/.test(fromUpper) ||
+        /(CREDIT CARD TRANSACTION NOTIFICATION|NOTIFIKASI TRANSAKSI BCA|KLIKBCA|MYBCA|BCA VIRTUAL ACCOUNT|LIVIN' BY MANDIRI|BRIMO|BNI MOBILE)/.test(hay);
+
+      if (isBankSender) {
+        let bankPlat = 'Bank';
+        if (/BCA/.test(hay)) bankPlat = 'BCA';
+        else if (/BNI/.test(hay)) bankPlat = 'BNI';
+        else if (/MANDIRI|LIVIN/.test(hay)) bankPlat = 'Mandiri';
+        else if (/BRI/.test(hay)) bankPlat = 'BRI';
+        else if (/SEABANK/.test(hay)) bankPlat = 'SeaBank';
+        else if (/JAGO/.test(hay)) bankPlat = 'Bank Jago';
+        else if (/CIMB/.test(hay)) bankPlat = 'CIMB Niaga';
+        else if (/PERMATA/.test(hay)) bankPlat = 'Permata';
+        else if (/BSI/.test(hay)) bankPlat = 'BSI';
+        else if (/JENIUS/.test(hay)) bankPlat = 'Jenius';
+
+        if (/(TRANSFER MASUK|DANA MASUK|GAJI|PAYROLL|KREDIT REKENING)/.test(hay) && !/(KARTU KREDIT|CREDIT CARD|VIRTUAL ACCOUNT)/.test(hay)) {
+          return { platform: bankPlat, category: 'Gaji & Pemasukan', isBank: true, forceType: 'IN' };
+        }
+        if (/(NOTIFIKASI PEMBAYARAN|PAYMENT RECEIVED|TAGIHAN KARTU|CICILAN|KREDIVO|PAYLATER)/.test(hay)) {
+          return { platform: bankPlat, category: 'Cicilan & Kartu Kredit', isBank: true };
+        }
+        if (/(BIBIT|BAREKSA|TABUNGAN|DEPOSITO|REKSADANA|EMAS)/.test(hay)) {
+          return { platform: bankPlat, category: 'Tabungan & Investasi', isBank: true };
+        }
+        if (/(TRAVELOKA|TIKET|KAI|GRAB|GOJEK|GARUDA|SPBU|PERTAMINA)/.test(hay)) {
+          return { platform: bankPlat, category: 'Travel & Transportasi', isBank: true };
+        }
+        if (/(PLN|PDAM|INDIHOME|NETFLIX|SPOTIFY|GOOGLE|APPLE)/.test(hay)) {
+          return { platform: bankPlat, category: 'Tagihan & Layanan Digital', isBank: true };
+        }
+        return { platform: bankPlat, category: 'Belanja Online & Harian', isBank: true };
+      }
+
+      // 1. PayPal (International)
+      if (/PAYPAL/.test(hay)) {
+        return { platform: 'PayPal', category: 'Tagihan & Layanan Digital', isBank: false };
+      }
+
+      // 2. E-Commerce
+      if (/TOKOPEDIA/.test(hay)) {
+        return { platform: 'Tokopedia', category: 'Belanja Online & Harian', isBank: false };
+      }
+      if (/SHOPEE/.test(hay)) {
+        return { platform: 'Shopee', category: 'Belanja Online & Harian', isBank: false };
+      }
+      if (/(BLIBLI|LAZADA|ZALORA|BUKALAPAK)/.test(hay)) {
+        const brand = hay.match(/(BLIBLI|LAZADA|ZALORA|BUKALAPAK)/)[1];
+        const formatted = brand.charAt(0) + brand.slice(1).toLowerCase();
+        return { platform: formatted, category: 'Belanja Online & Harian', isBank: false };
+      }
+
+      // 3. Travel & Transportasi
+      if (/TRAVELOKA/.test(hay)) {
+        return { platform: 'Traveloka', category: 'Travel & Transportasi', isBank: false };
+      }
+      if (/(TIKET\.COM|KAI ACCESS|KERETA API|GRAB|GOJEK|AGODA|AIRASIA)/.test(hay)) {
+        let plat = 'Traveloka';
+        if (/TIKET\.COM/.test(hay)) plat = 'Tiket.com';
+        else if (/(KAI|KERETA)/.test(hay)) plat = 'KAI Access';
+        else if (/GRAB/.test(hay)) plat = 'Grab';
+        else if (/GOJEK/.test(hay)) plat = 'Gojek';
+        else if (/AGODA/.test(hay)) plat = 'Agoda';
+        else if (/AIRASIA/.test(hay)) plat = 'AirAsia';
+        return { platform: plat, category: 'Travel & Transportasi', isBank: false };
+      }
+
+      // 4. E-Wallet & Payment Gateways
+      if (/(GOPAY|OVO|DANA|LINKAJA|MIDTRANS|XENDIT|DOKU|FLIP)/.test(hay)) {
+        return { platform: 'E-Wallet', category: 'Belanja Online & Harian', isBank: false };
+      }
+
+      // 5. Layanan Digital & Tagihan
+      if (/(GOOGLE PLAY|GOOGLE ONE|APPLE\.COM|SPOTIFY|NETFLIX|PLN|INDIHOME|TELKOM)/.test(hay)) {
+        return { platform: 'Digital & Tagihan', category: 'Tagihan & Layanan Digital', isBank: false };
+      }
+
+      return { platform: 'Bank', category: 'Belanja Online & Harian', isBank: true };
+    }
+    function parseIDRDigits(rawStr) {
+      if (!rawStr) return 0;
+      const cleaned = rawStr.replace(/[,.]00$/, '').replace(/[^\d]/g, '');
+      return parseInt(cleaned, 10) || 0;
+    }
+
+    function parseMultiPlatformEmail({ accountEmail, from, subject, bodyText, fallbackDate }) {
+      if (isPromotionalEmailWithoutPayment(from, subject, bodyText)) {
+        return null;
+      }
+
+      const meta = detectPlatformAndCategory(from, subject, bodyText);
+      const dateMatch = bodyText.match(/(?:Pada Tanggal|Tanggal Transaksi|Tanggal Pembayaran|Tanggal|Date)\s*[:\-]\s*([^\n\r]+)/i);
+      const txDate = dateMatch ? parseEmailDate(dateMatch[1], fallbackDate) : fallbackDate;
+
+      let originalCurrency = 'IDR';
+      let originalAmount = 0;
+      let amountIdr = 0;
+      let bankAdminFee = 0;
+
+      // Check Foreign Currency (USD / $ for PayPal or international merchants)
+      const usdMatch = bodyText.match(/(?:USD|\$)\s*(\d+(?:[.,]\d{1,2})?)/i);
+      if (usdMatch && (meta.platform === 'PayPal' || /USD|\$/.test(`${subject} ${bodyText}`))) {
+        originalCurrency = 'USD';
+        originalAmount = parseFloat(usdMatch[1].replace(',', '.')) || 0;
+        amountIdr = Math.round(originalAmount * (Number(appState.settings.usdToIdrRate) || 15850));
+      } else if (meta.isBank) {
+        // Bank / KlikBCA / myBCA / BCA VA extraction:
+        // 1) Look for explicit Total Debet / Total Pembayaran / Total Transaksi
+        const totalDebetMatch = bodyText.match(/(?:Total Debet|Total Pembayaran|Total Transaksi|Jumlah Debet|Total Nominal)\s*[:\-]?\s*(?:IDR|Rp\.?)?\s*([\d.,]{4,})/i);
+        // 2) Also look for separate Nominal + Biaya Admin
+        const nominalMatch = bodyText.match(/(?:Nominal Transaksi|Nominal Transfer|Jumlah Transfer|Nominal|Sejumlah)\s*[:\-]?\s*(?:IDR|Rp\.?)?\s*([\d.,]{4,})/i);
+        const adminMatch = bodyText.match(/(?:Biaya Admin(?:istrasi)?|Admin Fee)\s*[:\-]?\s*(?:IDR|Rp\.?)?\s*([\d.,]{3,})/i);
+
+        const totalVal = totalDebetMatch ? parseIDRDigits(totalDebetMatch[1]) : 0;
+        const nomVal = nominalMatch ? parseIDRDigits(nominalMatch[1]) : 0;
+        bankAdminFee = adminMatch ? parseIDRDigits(adminMatch[1]) : 0;
+
+        if (totalVal > 0) {
+          amountIdr = totalVal;
+        } else if (nomVal > 0 && bankAdminFee > 0) {
+          amountIdr = nomVal + bankAdminFee;
+        } else if (nomVal > 0) {
+          amountIdr = nomVal;
+        } else {
+          const genericIdr = bodyText.match(/(?:IDR|Rp\.?)\s*([\d.,]{4,})/i);
+          if (genericIdr) amountIdr = parseIDRDigits(genericIdr[1]);
+        }
+        originalAmount = amountIdr;
+      } else {
+        // E-Commerce / Travel / E-Wallet IDR extraction
+        const idrLabeled = bodyText.match(/(?:Total Pembayaran|Total Tagihan|Nominal Transaksi|Sejumlah|Jumlah|Total)\s*[:\-]?\s*(?:IDR|Rp\.?)?\s*([\d.,]{4,})/i);
+        const idrGeneric = bodyText.match(/(?:IDR|Rp\.?)\s*([\d.,]{4,})/i);
+        const rawNum = idrLabeled ? idrLabeled[1] : (idrGeneric ? idrGeneric[1] : '');
+        if (rawNum) {
+          amountIdr = parseIDRDigits(rawNum);
+          originalAmount = amountIdr;
+        }
+      }
+
+      if (amountIdr <= 0) return null;
+
+      // Extract Merchant / Destination Description
+      const merchantMatch = bodyText.match(/(?:Merchant\s*\/\s*ATM|Nama Merchant|Nama Perusahaan\s*\/\s*Produk|Tujuan Transfer|Nama Penerima|Pembayaran ke|Transfer ke|Merchant|Toko|Penerima|Payment to)\s*[:\-]\s*([^\n\r]+)/i);
+      let merchant = merchantMatch ? merchantMatch[1].trim() : '';
+
+      if (meta.isBank) {
+        const detectedDest = extractBankDestinationMerchant(`${subject} ${merchant} ${bodyText}`);
+        if (detectedDest && !merchant.toUpperCase().includes(detectedDest.toUpperCase())) {
+          merchant = merchant ? `${detectedDest} (${merchant})` : `Transfer / VA ${detectedDest}`;
+        }
+      }
+
+      if (!merchant) {
+        merchant = subject
+          .replace(/Re:|Fwd:|Credit Card Transaction Notification|Notifikasi Transaksi|Notifikasi Pembayaran|Receipt for Your Payment to|Pembayaran Berhasil/gi, '')
+          .trim() || meta.platform;
+      }
+      merchant = merchant.replace(/\s+/g, ' ').replace(/[:\-|]+$/, '').trim();
+
+      let desc = originalCurrency === 'USD'
+        ? `${meta.platform} - ${merchant} ($${originalAmount.toFixed(2)} USD)`
+        : `${meta.platform} - ${merchant}`;
+
+      if (meta.isBank && bankAdminFee > 0 && !desc.toLowerCase().includes('admin')) {
+        desc += ` (termasuk admin ${formatIDR(bankAdminFee)})`;
+      }
+
+      return {
+        id: 'gm-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+        date: txDate,
+        type: meta.forceType || 'OUT',
+        platform: meta.platform,
+        accountEmail,
+        category: meta.category,
+        desc,
+        amountIdr,
+        originalCurrency,
+        originalAmount
+      };
+    }
+
+    /**
+     * Checks whether a Bank transaction and an E-Commerce transaction represent the same outflow
+     * within ±1 day and within admin-fee tolerance (or matching platform keyword).
+     */
+    function areBankAndEcomMatching(bankTx, ecomTx, adminTolerance) {
+      if (bankTx.type !== 'OUT' || ecomTx.type !== 'OUT') return false;
+      if (daysBetweenISO(bankTx.date, ecomTx.date) > 1) return false;
+
+      const diffSigned = bankTx.amountIdr - ecomTx.amountIdr;
+      const diffAbs = Math.abs(diffSigned);
+
+      // 1. Bank amount equals E-Commerce amount + admin fee (0 <= diff <= tolerance)
+      if (diffSigned >= 0 && diffSigned <= adminTolerance) return true;
+      // 2. Absolute difference within tolerance
+      if (diffAbs <= adminTolerance) return true;
+      // 3. Bank description explicitly mentions E-Commerce platform keyword (with generous cap for shipping/fee differences)
+      const bankUpper = `${bankTx.desc} ${bankTx.platform}`.toUpperCase();
+      const ecomPlatUpper = (ecomTx.platform || '').toUpperCase();
+      if (ecomPlatUpper && bankUpper.includes(ecomPlatUpper) && diffAbs <= Math.max(adminTolerance, 25000)) {
+        return true;
+      }
+      return false;
+    }
+
+    function buildEnrichedBankDescription(bankTx, ecomTx) {
+      if (!ecomTx || !ecomTx.desc) return bankTx.desc;
+      if (bankTx.desc.includes('Struk Digabung')) return bankTx.desc;
+      const cleanEcomDetail = ecomTx.desc.replace(/^[^\-]+\-\s*/, '').trim();
+      return `${bankTx.desc} • [Struk ${ecomTx.platform} Digabung: ${cleanEcomDetail} (${formatIDR(ecomTx.amountIdr)})]`;
+    }
+
+    /**
+     * Source-Priority Aware Transaction Insertion & Smart Reconciliation:
+     * - BANK_ONLY: Ignores E-Commerce receipts completely (and PayPal/E-Wallet if unchecked).
+     * - BANK_PRIMARY_SMART: Treats Bank as Primary Source of Truth (keeping Bank's amount with admin fee),
+     *   merging E-Commerce details into the Bank entry if matched within ±1 day & admin tolerance.
+     * - ALL_SOURCES: Inserts all transactions separately.
+     */
+    function tryAddTransactionWithDeduplication(newTx) {
+      const mode = appState.settings.sourcePriorityMode || 'BANK_PRIMARY_SMART';
+      const adminTolerance = Math.max(0, Number(appState.settings.adminFeeTolerance) || 0);
+      const newGroup = getSourceGroup(newTx.platform);
+
+      // Exact duplicate guard across all modes (same platform, date, amount, and description)
+      const exactDup = appState.transactions.some(ex =>
+        ex.date === newTx.date &&
+        ex.type === newTx.type &&
+        ex.platform === newTx.platform &&
+        ex.amountIdr === newTx.amountIdr &&
+        ex.desc === newTx.desc
+      );
+      if (exactDup) {
+        return { inserted: false, reason: 'EXACT_DUPLICATE' };
+      }
+
+      // Mode 2: BANK_ONLY
+      if (mode === 'BANK_ONLY') {
+        if (newGroup === 'ECOMMERCE') {
+          return { inserted: false, reason: 'FILTERED_BANK_ONLY' };
+        }
+        if (newGroup === 'WALLET_PAYPAL' && !appState.settings.includePaypalEwalletInBankOnly) {
+          return { inserted: false, reason: 'FILTERED_BANK_ONLY' };
+        }
+        appState.transactions.unshift(newTx);
+        return { inserted: true };
+      }
+
+      // Mode 1: BANK_PRIMARY_SMART
+      if (mode === 'BANK_PRIMARY_SMART') {
+        if (newGroup === 'ECOMMERCE') {
+          // Check if a matching Bank transaction already exists within ±1 day
+          const matchingBank = appState.transactions.find(ex =>
+            getSourceGroup(ex.platform) === 'BANK' &&
+            areBankAndEcomMatching(ex, newTx, adminTolerance)
+          );
+          if (matchingBank) {
+            // Keep Bank's exact amount (with admin fee) and enrich Bank's description with E-Commerce details
+            matchingBank.desc = buildEnrichedBankDescription(matchingBank, newTx);
+            return { inserted: false, reason: 'MERGED_INTO_BANK' };
+          }
+        } else if (newGroup === 'BANK') {
+          // If Bank notification arrives AFTER E-Commerce receipt was already saved, upgrade the E-Commerce entry into the Bank entry
+          const matchingEcomIdx = appState.transactions.findIndex(ex =>
+            getSourceGroup(ex.platform) === 'ECOMMERCE' &&
+            areBankAndEcomMatching(newTx, ex, adminTolerance)
+          );
+          if (matchingEcomIdx !== -1) {
+            const existingEcom = appState.transactions[matchingEcomIdx];
+            appState.transactions[matchingEcomIdx] = {
+              ...newTx,
+              desc: buildEnrichedBankDescription(newTx, existingEcom)
+            };
+            return { inserted: false, reason: 'UPGRADED_ECOM_TO_BANK' };
+          }
+        }
+      }
+
+      // Default / Mode 3 (ALL_SOURCES) / Unmatched E-Commerce in Mode 1
+      appState.transactions.unshift(newTx);
+      return { inserted: true };
+    }
+
+    /**
+     * One-Click Cleanup Tool (`Rapikan / Gabungkan Transaksi Dobel Sekarang`):
+     * Scans all stored transactions in localStorage, finds Bank + E-Commerce pairs within ±1 day
+     * matching admin-fee tolerance or platform keyword, merges E-Commerce details into Bank,
+     * removes duplicate E-Commerce rows, and updates KPIs/charts.
+     */
+    function runCleanupDuplicatesNow() {
+      const adminTolerance = Math.max(0, Number(appState.settings.adminFeeTolerance) || 0);
+      const bankEntries = appState.transactions.filter(t => getSourceGroup(t.platform) === 'BANK' && t.type === 'OUT');
+      const ecomEntries = appState.transactions.filter(t => getSourceGroup(t.platform) === 'ECOMMERCE' && t.type === 'OUT');
+
+      // Build all candidate pairs sorted by smallest amount difference first for accurate 1-to-1 matching
+      const candidates = [];
+      bankEntries.forEach(bTx => {
+        ecomEntries.forEach(eTx => {
+          if (areBankAndEcomMatching(bTx, eTx, adminTolerance)) {
+            candidates.push({
+              bankId: bTx.id,
+              ecomId: eTx.id,
+              diff: Math.abs(bTx.amountIdr - eTx.amountIdr)
+            });
+          }
+        });
+      });
+
+      candidates.sort((a, b) => a.diff - b.diff);
+
+      const usedBankIds = new Set();
+      const duplicateEcomIdsToRemove = new Set();
+      const mergedExamples = [];
+
+      candidates.forEach(pair => {
+        if (usedBankIds.has(pair.bankId) || duplicateEcomIdsToRemove.has(pair.ecomId)) return;
+        const bTx = appState.transactions.find(t => t.id === pair.bankId);
+        const eTx = appState.transactions.find(t => t.id === pair.ecomId);
+        if (!bTx || !eTx) return;
+
+        usedBankIds.add(pair.bankId);
+        duplicateEcomIdsToRemove.add(pair.ecomId);
+        bTx.desc = buildEnrichedBankDescription(bTx, eTx);
+        mergedExamples.push(`${eTx.platform} (${formatIDR(eTx.amountIdr)}) → ${bTx.platform} (${formatIDR(bTx.amountIdr)})`);
+      });
+
+      const mergedCount = duplicateEcomIdsToRemove.size;
+
+      if (mergedCount > 0) {
+        appState.transactions = appState.transactions.filter(t => !duplicateEcomIdsToRemove.has(t.id));
+        saveState();
+        renderGmailAccountsPanel();
+        renderDashboard();
+
+        const previewStr = mergedExamples.slice(0, 2).join('; ') + (mergedExamples.length > 2 ? ` (+${mergedExamples.length - 2} lainnya)` : '');
+        showReconcileBanner(
+          `${mergedCount} Transaksi Dobel Berhasil Digabung & Dirapikan!`,
+          `Struk E-Commerce digabungkan ke mutasi Bank (nominal Bank + biaya admin dipertahankan): ${previewStr}.`
+        );
+        showToast(`${mergedCount} transaksi dobel berhasil digabung ke mutasi Bank!`, 'success');
+      } else {
+        showReconcileBanner(
+          'Tidak Ditemukan Transaksi Dobel Baru',
+          `Seluruh transaksi saat ini sudah rapi berdasarkan toleransi biaya admin ${formatIDR(adminTolerance)} (±1 hari).`
+        );
+        showToast('Tidak ada transaksi dobel yang perlu digabung.', 'info');
+      }
+    }
+
+    function showReconcileBanner(title, detail) {
+      const banner = document.getElementById('reconcile-summary-banner');
+      if (!banner) return;
+      document.getElementById('reconcile-summary-title').textContent = title;
+      document.getElementById('reconcile-summary-detail').textContent = detail;
+      banner.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function hideReconcileBanner() {
+      const banner = document.getElementById('reconcile-summary-banner');
+      if (banner) banner.classList.add('hidden');
+    }
+
+    // Demo Button: Simulate Realistic Sync from BOTH sihabbudin.asrof@gmail.com & sgenk878@gmail.com
+    function runDemoSyncTwoAccounts() {
+      const demoEmails = [
+        // Account 1: sihabbudin.asrof@gmail.com
+        // Pair A: Tokopedia Rp 150.000 + BCA Virtual Account Rp 151.000 (includes Rp 1.000 admin fee) -> merges into 1 BCA entry of Rp 151.000!
+        {
+          accountEmail: 'sihabbudin.asrof@gmail.com',
+          from: 'tokopedia.com',
+          subject: 'Pembayaran Berhasil Tokopedia Invoice INV/20261130/MPL',
+          bodyText: 'Pembayaran Berhasil\nNama Merchant : Tokopedia - Perlengkapan Kantor & Kabel\nTanggal Pembayaran : 30 Nov 2026\nTotal Pembayaran : Rp 150.000',
+          fallbackDate: '2026-11-30'
+        },
+        {
+          accountEmail: 'sihabbudin.asrof@gmail.com',
+          from: 'bca@bca.co.id',
+          subject: 'Notifikasi Transaksi BCA Virtual Account',
+          bodyText: 'Tujuan Transfer : TOKOPEDIA\nPada Tanggal : 30 Nov 2026\nNominal : IDR 150.000,00\nBiaya Admin : IDR 1.000,00\nTotal Debet : IDR 151.000,00',
+          fallbackDate: '2026-11-30'
+        },
+        // Pair B: Shopee Mall Rp 485.000 + BCA Credit Card Rp 485.000 -> merges into 1 BCA entry!
+        {
+          accountEmail: 'sihabbudin.asrof@gmail.com',
+          from: 'shopee.co.id',
+          subject: 'Pembayaran Berhasil untuk Pesanan Shopee #261130ABC',
+          bodyText: 'Pembayaran Berhasil\nNama Merchant : Shopee Mall Elektronik\nTanggal Pembayaran : 30 Nov 2026\nTotal Pembayaran : Rp 485.000',
+          fallbackDate: '2026-11-30'
+        },
+        {
+          accountEmail: 'sihabbudin.asrof@gmail.com',
+          from: 'kartukreditbca@bca.co.id',
+          subject: 'Credit Card Transaction Notification',
+          bodyText: 'Merchant / ATM : SHOPEE.CO.ID\nPada Tanggal : 30 Nov 2026\nSejumlah : IDR 485.000,00',
+          fallbackDate: '2026-11-30'
+        },
+        {
+          accountEmail: 'sihabbudin.asrof@gmail.com',
+          from: 'traveloka.com',
+          subject: 'E-Ticket & Konfirmasi Pembayaran Traveloka',
+          bodyText: 'Pembayaran Berhasil\nMerchant : Traveloka Hotel & Kereta\nTanggal Transaksi : 02 Des 2026\nTotal Pembayaran : Rp 620.000',
+          fallbackDate: '2026-12-02'
+        },
+        // Account 2: sgenk878@gmail.com
+        {
+          accountEmail: 'sgenk878@gmail.com',
+          from: 'service@intl.paypal.com',
+          subject: 'Receipt for Your Payment to Spotify / Cloud Tools',
+          bodyText: 'Payment to : Cloud & Software Subscription\nDate : 01 Des 2026\nTotal : $12.00 USD',
+          fallbackDate: '2026-12-01'
+        },
+        {
+          // Promotional email from KlikBCA that MUST be blocked!
+          accountEmail: 'sihabbudin.asrof@gmail.com',
+          from: 'informasi@klikbca.com',
+          subject: 'Berburu Promo Spesial & Diskon Hingga 50% Kartu Kredit BCA',
+          bodyText: 'Dapatkan voucher cashback point dan diskon hingga Rp 250.000 di merchant pilihan!',
+          fallbackDate: '2026-12-01'
+        },
+        {
+          // Promotional email from Blibli Tiket that MUST be blocked!
+          accountEmail: 'sgenk878@gmail.com',
+          from: 'info@loyalty.bliblitiket.com',
+          subject: 'Dapatkan Tiket Liburan & Voucher Cashback Point Spesial',
+          bodyText: 'Klaim voucher diskon hingga 40% untuk liburan akhir tahun Anda!',
+          fallbackDate: '2026-12-01'
+        }
+      ];
+
+      let addedCount = 0;
+      let mergedOrSkipped = 0;
+
+      demoEmails.forEach(item => {
+        const parsed = parseMultiPlatformEmail(item);
+        if (parsed) {
+          const res = tryAddTransactionWithDeduplication(parsed);
+          if (res.inserted) addedCount++;
+          else mergedOrSkipped++;
+        }
+      });
+
+      const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
+      appState.gmailAccounts.forEach(acc => {
+        if (acc.email === 'sihabbudin.asrof@gmail.com' || acc.email === 'sgenk878@gmail.com') {
+          acc.lastSync = nowStr;
+          acc.syncedCount = appState.transactions.filter(t => t.accountEmail === acc.email).length;
+        }
+      });
+
+      saveState();
+      populatePeriodSelector();
+      renderGmailAccountsPanel();
+      renderDashboard();
+
+      showReconcileBanner(
+        `Simulasi 2 Akun Gmail Selesai (${addedCount} Transaksi Masuk, ${mergedOrSkipped} Dobel Digabung)`,
+        'Transaksi Tokopedia (Rp 150.000) + BCA VA (Rp 151.000 inc. admin) & Shopee + BCA CC otomatis digabung menjadi 1 mutasi Bank, dan email promo KlikBCA/Blibli disaring.'
+      );
+      showToast(`Simulasi selesai: ${addedCount} transaksi masuk, ${mergedOrSkipped} dobel digabung!`, 'success');
     }
 
     function detectPlatformAndCategory(from, subject, bodyText) {
@@ -1781,14 +2449,28 @@
     // =========================================================================
     function renderDashboard() {
       const showAllPeriods = document.getElementById('filter-all-periods-toggle')?.checked || false;
+      const filterSourceGroup = document.getElementById('filter-source-group')?.value || 'ALL';
       const filterAcc = document.getElementById('filter-account')?.value || 'ALL';
       const filterPlat = document.getElementById('filter-platform')?.value || 'ALL';
       const filterCat = document.getElementById('filter-category')?.value || 'ALL';
       const filterType = document.getElementById('filter-type')?.value || 'ALL';
       const searchQ = (document.getElementById('filter-search')?.value || '').toLowerCase().trim();
 
+      const mode = appState.settings.sourcePriorityMode || 'BANK_PRIMARY_SMART';
+      const includeWalletInBankOnly = !!appState.settings.includePaypalEwalletInBankOnly;
+
+      // Apply Source Priority visibility rule (in BANK_ONLY mode, hide E-Commerce rows from active metrics without deleting data)
+      const isVisibleUnderSourceMode = (tx) => {
+        if (mode !== 'BANK_ONLY') return true;
+        const grp = getSourceGroup(tx.platform);
+        if (grp === 'ECOMMERCE') return false;
+        if (grp === 'WALLET_PAYPAL' && !includeWalletInBankOnly) return false;
+        return true;
+      };
+
       // Transactions strictly belonging to activeReportingPeriod (used for KPIs & Charts)
       const periodTransactions = appState.transactions.filter(tx =>
+        isVisibleUnderSourceMode(tx) &&
         getReportingPeriod(tx.date, appState.settings.cycleStartDay) === activeReportingPeriod
       );
 
@@ -1827,9 +2509,13 @@
       renderCharts(expenseTxs);
 
       // Filter transactions for Table / Mobile Card List
-      const baseList = showAllPeriods ? [...appState.transactions] : [...periodTransactions];
+      const baseList = showAllPeriods
+        ? appState.transactions.filter(isVisibleUnderSourceMode)
+        : [...periodTransactions];
+
       const filteredList = baseList
         .filter(tx => {
+          if (filterSourceGroup !== 'ALL' && getSourceGroup(tx.platform) !== filterSourceGroup) return false;
           if (filterAcc !== 'ALL' && tx.accountEmail !== filterAcc) return false;
           if (filterPlat !== 'ALL' && tx.platform !== filterPlat) return false;
           if (filterCat !== 'ALL' && tx.category !== filterCat) return false;
@@ -2229,7 +2915,13 @@
       document.getElementById('setting-cycle-day').value = appState.settings.cycleStartDay;
       document.getElementById('setting-cycle-budget').value = appState.settings.cycleBudgetTarget;
       document.getElementById('setting-usd-rate').value = appState.settings.usdToIdrRate;
-      document.getElementById('setting-anti-duplicate').checked = !!appState.settings.antiDuplicateCrossSource;
+
+      const mode = appState.settings.sourcePriorityMode || 'BANK_PRIMARY_SMART';
+      const radios = document.querySelectorAll('input[name="setting-source-mode"]');
+      radios.forEach(r => { r.checked = (r.value === mode); });
+
+      document.getElementById('setting-include-paypal-ewallet').checked = appState.settings.includePaypalEwalletInBankOnly !== false;
+      document.getElementById('setting-admin-tolerance').value = appState.settings.adminFeeTolerance ?? 10000;
       document.getElementById('setting-google-client-id').value = appState.settings.googleClientId || '';
       previewSettingsCycle();
       openModal('settings-modal');
@@ -2248,7 +2940,11 @@
       const newCycleDay = Math.max(1, Math.min(31, parseInt(document.getElementById('setting-cycle-day').value, 10) || 30));
       const newBudgetTarget = Math.max(0, Number(document.getElementById('setting-cycle-budget').value) || 0);
       const newUsdRate = Math.max(1000, Number(document.getElementById('setting-usd-rate').value) || 15850);
-      const antiDup = document.getElementById('setting-anti-duplicate').checked;
+
+      const selectedRadio = document.querySelector('input[name="setting-source-mode"]:checked');
+      const newSourceMode = selectedRadio ? selectedRadio.value : 'BANK_PRIMARY_SMART';
+      const includePaypalEwallet = document.getElementById('setting-include-paypal-ewallet').checked;
+      const newAdminTol = Math.max(0, Math.min(50000, Number(document.getElementById('setting-admin-tolerance').value) || 0));
       const clientId = (document.getElementById('setting-google-client-id').value || '').trim();
 
       const oldUsdRate = appState.settings.usdToIdrRate;
@@ -2256,7 +2952,9 @@
       appState.settings.cycleStartDay = newCycleDay;
       appState.settings.cycleBudgetTarget = newBudgetTarget;
       appState.settings.usdToIdrRate = newUsdRate;
-      appState.settings.antiDuplicateCrossSource = antiDup;
+      appState.settings.sourcePriorityMode = newSourceMode;
+      appState.settings.includePaypalEwalletInBankOnly = includePaypalEwallet;
+      appState.settings.adminFeeTolerance = newAdminTol;
       appState.settings.googleClientId = clientId;
 
       // Recalculate USD transactions if rate changed
