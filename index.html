@@ -1,15 +1,653 @@
-<!-- ... existing code ... -->
-            <button type="button" data-action="cleanup-duplicates" class="btn btn-indigo">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="18" cy="18" r="3"/>
-                <circle cx="6" cy="6" r="3"/>
-                <path d="M6 21V9a9 9 0 0 0 9 9"/>
-              </svg>
-              <span>Rapikan / Gabungkan Transaksi Dobel</span>
-            </button>
-          </div>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MutasiTrack — Pelacak Keuangan &amp; Mutasi Multi-Platform</title>
+  <style>
+    :root {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --text-muted: #64748b;
+
+      --emerald-50: #ecfdf5;
+      --emerald-100: #d1fae5;
+      --emerald-600: #059669;
+      --emerald-700: #047857;
+
+      --indigo-50: #eef2ff;
+      --indigo-600: #4f46e5;
+      --indigo-700: #4338ca;
+
+      --amber-50: #fffbeb;
+      --amber-600: #d97706;
+      --amber-700: #b45309;
+
+      --rose-50: #fff1f2;
+      --rose-600: #e11d48;
+      --rose-700: #be123c;
+
+      --sky-50: #f0f9ff;
+      --sky-600: #0284c7;
+
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.07);
+      --shadow-lg: 0 16px 36px rgba(15, 23, 42, 0.16);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px 16px 64px;
+    }
+
+    /* Topbar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--emerald-600), #0d9488);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(5, 150, 105, 0.25);
+      flex-shrink: 0;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .brand p {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-emerald { background: var(--emerald-600); color: #fff; }
+    .btn-emerald:hover { background: var(--emerald-700); }
+    .btn-indigo { background: var(--indigo-600); color: #fff; }
+    .btn-indigo:hover { background: var(--indigo-700); }
+    .btn-light {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border-color: var(--border);
+    }
+    .btn-light:hover { background: var(--bg-subtle); border-color: var(--border-strong); }
+    .btn-amber-outline {
+      background: var(--amber-50);
+      color: var(--amber-700);
+      border-color: #fde68a;
+    }
+    .btn-amber-outline:hover { background: #fef3c7; }
+    .btn-danger-soft {
+      background: var(--rose-50);
+      color: var(--rose-700);
+      border-color: #fecdd3;
+    }
+    .btn-danger-soft:hover { background: #ffe4e6; }
+    .btn-icon {
+      padding: 6px;
+      border-radius: 6px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .btn-icon:hover { background: var(--bg-subtle); color: var(--text-main); }
+    .btn-icon.del:hover { background: var(--rose-50); color: var(--rose-600); }
+    .clickable { cursor: pointer; }
+
+    /* Cards & Layout */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+    .card-pad { padding: 18px 20px; }
+
+    /* Reconcile Banner */
+    .reconcile-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--indigo-50);
+      border: 1px solid #c7d2fe;
+      color: #1e1b4b;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+    .reconcile-banner.show { display: flex; }
+
+    /* Cycle Bar */
+    .cycle-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+    }
+    .cycle-nav {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .cycle-title {
+      font-size: 16px;
+      font-weight: 800;
+      min-width: 145px;
+      text-align: center;
+    }
+    .cycle-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .period-tag {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--emerald-50);
+      color: var(--emerald-700);
+      border: 1px solid var(--emerald-100);
+    }
+
+    /* Summary Grid */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .stat-card {
+      padding: 16px 18px;
+    }
+    .stat-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .stat-val {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .stat-foot {
+      margin-top: 6px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--emerald-600);
+      border-radius: 999px;
+      transition: width 0.25s ease, background 0.25s ease;
+    }
+
+    /* Charts Grid */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .chart-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .chart-header h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .chart-header p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .donut-layout {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+    .legend-list {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .legend-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .legend-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+    .legend-name {
+      color: var(--text-sub);
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .legend-val {
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+    .bar-chart-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .bar-row-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .bar-track {
+      height: 7px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--sky-600);
+    }
+
+    /* Filter Bar & Transactions */
+    .tx-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tx-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px 20px;
+      background: #fcfcfd;
+      border-bottom: 1px solid var(--border);
+    }
+    .input, .select {
+      padding: 8px 11px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      color: var(--text-main);
+      background: #fff;
+      font-family: inherit;
+    }
+    .input:focus, .select:focus {
+      outline: none;
+      border-color: var(--emerald-600);
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.12);
+    }
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th {
+      text-align: left;
+      padding: 11px 16px;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f8fafc; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--bg-subtle);
+      color: var(--text-sub);
+    }
+    .badge-bank { background: var(--sky-50); color: var(--sky-600); }
+    .badge-ecom { background: var(--amber-50); color: var(--amber-700); }
+    .badge-wallet { background: var(--indigo-50); color: var(--indigo-700); }
+
+    .amount-out { color: var(--text-main); font-weight: 800; }
+    .amount-in { color: var(--emerald-600); font-weight: 800; }
+
+    .mobile-tx-list { display: none; }
+    .mobile-tx-card {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .mobile-tx-card:last-child { border-bottom: none; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-panel {
+      background: #fff;
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border);
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .modal-head h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+    }
+    .setting-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .field-label {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-sub);
+      display: block;
+      margin-bottom: 4px;
+    }
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .account-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+    }
+
+    /* Toast */
+    .toast-stack {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 2000;
+      max-width: 360px;
+    }
+    .toast {
+      background: #0f172a;
+      color: #fff;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      animation: slideIn 0.18s ease;
+    }
+    .toast.success { background: var(--emerald-700); }
+    .toast.error { background: var(--rose-700); }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 960px) {
+      .summary-grid { grid-template-columns: repeat(2, 1fr); }
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 680px) {
+      .summary-grid { grid-template-columns: 1fr; }
+      .donut-layout { flex-direction: column; }
+      .table-wrap { display: none; }
+      .mobile-tx-list { display: block; }
+      .form-grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+          </svg>
         </div>
-<!-- ... existing code ... -->
+        <div>
+          <h1>MutasiTrack</h1>
+          <p>Rekonsiliasi Mutasi Bank, E-Commerce &amp; Gmail Multi-Akun</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" data-action="sync-all-gmail" id="btn-sync-gmail" class="btn btn-emerald">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            <path d="M3 3v5h5"/>
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+            <path d="M16 16h5v5"/>
+          </svg>
+          <span>Sync Semua Akun</span>
+        </button>
+
+        <button type="button" data-action="open-tx-modal" class="btn btn-light">
+          <span>+ Transaksi</span>
+        </button>
+
+        <button type="button" data-action="open-settings-modal" class="btn btn-light">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          <span>Pengaturan</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- RECONCILE / INFO BANNER -->
+    <div id="reconcile-banner" class="reconcile-banner">
+      <div>
+        <strong id="reconcile-banner-title" style="display:block;font-size:13.5px;"></strong>
+        <span id="reconcile-banner-desc" style="font-size:12px;color:#3730a3;"></span>
+      </div>
+      <button type="button" data-action="dismiss-banner" class="btn-icon" aria-label="Tutup">&times;</button>
+    </div>
+
+    <!-- 1. CYCLE SELECTOR & QUICK TOOLS -->
+    <section class="card cycle-bar">
+      <div class="cycle-nav">
+        <button type="button" data-action="prev-period" class="btn btn-light" style="padding:7px 11px;">&larr;</button>
+        <div>
+          <div id="active-period-label" class="cycle-title">Desember 2026</div>
+          <div id="active-period-range" class="cycle-sub" style="text-align:center;">25 Nov 2026 &ndash; 24 Des 2026</div>
+        </div>
+        <button type="button" data-action="next-period" class="btn btn-light" style="padding:7px 11px;">&rarr;</button>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+        <button type="button" data-action="cleanup-duplicates" class="btn btn-indigo">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="18" cy="18" r="3"/>
+            <circle cx="6" cy="6" r="3"/>
+            <path d="M6 21V9a9 9 0 0 0 9 9"/>
+          </svg>
+          <span>Rapikan / Gabungkan Transaksi Dobel</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. SUMMARY KPI CARDS -->
+    <section class="summary-grid">
+      <div class="card stat-card">
+        <div class="stat-label">
+          <span>Total Pengeluaran</span>
+          <span class="period-tag" id="kpi-period-badge">Des 2026</span>
+        </div>
+        <div class="stat-val" id="kpi-total-out">Rp 0</div>
+        <div class="stat-foot" id="kpi-out-count">0 transaksi keluar</div>
+      </div>
+
+      <div class="card stat-card">
+        <div class="stat-label"><span>Pemasukan / Gaji</span></div>
+        <div class="stat-val amount-in" id="kpi-total-in">Rp 0</div>
+        <div class="stat-foot" id="kpi-in-count">0 transaksi masuk</div>
+      </div>
+
+      <div class="card stat-card">
+        <div class="stat-label"><span>Anggaran &amp; Sisa Limit</span></div>
+        <div class="stat-val" id="kpi-budget-rem">Rp 0</div>
+        <div class="progress-track">
+          <div id="kpi-budget-bar" class="progress-fill" style="width:0%;"></div>
+        </div>
+        <div class="stat-foot" id="kpi-budget-note">Target Rp 0</div>
+      </div>
+
+      <div class="card stat-card">
+        <div class="stat-label"><span>Arus Kas Bersih</span></div>
+        <div class="stat-val" id="kpi-net-flow">Rp 0</div>
+        <div class="stat-foot" id="kpi-acct-status">2 akun Gmail terdaftar</div>
+      </div>
+    </section>
+
     <!-- 3. PURE INLINE SVG CHARTS -->
     <section class="charts-grid">
       <!-- Chart 1: Distribusi per Kategori (SVG Donut) -->
@@ -37,37 +675,369 @@
         <div id="svg-bar-container" class="bar-chart-list"></div>
       </div>
     </section>
-<!-- ... existing code ... -->
-        <!-- 5. Backup & Restore Data (JSON / CSV) -->
-        <div class="setting-box">
-          <span class="field-label" style="color:var(--text-main);">4. Cadangan Data &amp; Uji Coba Demo</span>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <button type="button" data-action="export-json" class="btn btn-light" style="flex:1;">Export JSON</button>
-            <label class="btn btn-light clickable" style="flex:1;margin:0;">
-              <span>Import JSON</span>
-              <input type="file" id="import-json-input" accept=".json,application/json" style="display:none;" />
-            </label>
-            <button type="button" data-action="export-csv" class="btn btn-light" style="flex:1;">Export CSV</button>
+
+    <!-- 4. TRANSACTIONS TABLE & MOBILE LIST -->
+    <section class="card">
+      <div class="tx-header">
+        <div>
+          <h3 style="margin:0;font-size:15.5px;font-weight:800;">Riwayat Transaksi Siklus Aktif</h3>
+          <p id="tx-subtitle" style="margin:2px 0 0;font-size:12px;color:var(--text-muted);">Menampilkan semua mutasi terverifikasi</p>
+        </div>
+        <button type="button" data-action="open-tx-modal" class="btn btn-emerald">+ Tambah Manual</button>
+      </div>
+
+      <div class="tx-filters">
+        <input type="search" id="filter-search" class="input" placeholder="Cari merchant, deskripsi, email..." style="flex:2;min-width:200px;" />
+        <select id="filter-source" class="select" style="flex:1;min-width:145px;">
+          <option value="ALL">Semua Sumber</option>
+          <option value="BANK">Bank &amp; Kartu Kredit</option>
+          <option value="ECOM">E-Commerce &amp; Travel</option>
+          <option value="WALLET">PayPal &amp; E-Wallet</option>
+        </select>
+        <select id="filter-category" class="select" style="flex:1;min-width:155px;">
+          <option value="ALL">Semua Kategori</option>
+          <option value="Belanja Online & Harian">Belanja Online &amp; Harian</option>
+          <option value="Tagihan & Layanan Digital">Tagihan &amp; Layanan Digital</option>
+          <option value="Travel & Transportasi">Travel &amp; Transportasi</option>
+          <option value="Cicilan & Kartu Kredit">Cicilan &amp; Kartu Kredit</option>
+          <option value="Tabungan & Investasi">Tabungan &amp; Investasi</option>
+          <option value="Gaji & Pemasukan">Gaji &amp; Pemasukan</option>
+        </select>
+        <select id="filter-type" class="select" style="min-width:125px;">
+          <option value="ALL">Semua Tipe</option>
+          <option value="OUT">Pengeluaran</option>
+          <option value="IN">Pemasukan</option>
+        </select>
+      </div>
+
+      <div id="tx-mobile-list" class="mobile-tx-list"></div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>Platform</th>
+              <th>Kategori</th>
+              <th>Keterangan / Merchant</th>
+              <th>Akun</th>
+              <th style="text-align:right;">Nominal</th>
+              <th style="text-align:right;">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tx-desktop-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL: ADD / EDIT TRANSACTION -->
+  <div id="tx-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h2 id="tx-modal-title">Tambah Transaksi Manual</h2>
+        <button type="button" data-action="close-tx-modal" class="btn-icon" style="font-size:20px;">&times;</button>
+      </div>
+
+      <form id="tx-form" style="display:flex;flex-direction:column;gap:12px;">
+        <input type="hidden" id="tx-id" />
+        <div class="form-grid-2">
+          <div>
+            <label class="field-label" for="tx-date">Tanggal Transaksi</label>
+            <input type="date" id="tx-date" class="input" style="width:100%;" required />
           </div>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;">
-            <button type="button" data-action="demo-sync" class="btn btn-amber-outline" style="flex:1;font-size:12px;">
-              Simulasi Data Demo (Opsional)
-            </button>
-            <button type="button" data-action="purge-demo" class="btn btn-danger-soft" style="flex:1;font-size:12px;">
-              Hapus Data Demo
-            </button>
+          <div>
+            <label class="field-label" for="tx-type">Tipe Mutasi</label>
+            <select id="tx-type" class="select" style="width:100%;">
+              <option value="OUT">Pengeluaran (OUT)</option>
+              <option value="IN">Pemasukan (IN)</option>
+            </select>
           </div>
         </div>
 
-        <div style="display:flex;justify-content:flex-end;gap:10px;">
-<!-- ... existing code ... -->
+        <div class="form-grid-2">
+          <div>
+            <label class="field-label" for="tx-platform">Platform / Bank</label>
+            <input type="text" id="tx-platform" class="input" style="width:100%;" placeholder="Contoh: BCA, Tokopedia, Shopee" required />
+          </div>
+          <div>
+            <label class="field-label" for="tx-category">Kategori</label>
+            <select id="tx-category" class="select" style="width:100%;">
+              <option value="Belanja Online & Harian">Belanja Online &amp; Harian</option>
+              <option value="Tagihan & Layanan Digital">Tagihan &amp; Layanan Digital</option>
+              <option value="Travel & Transportasi">Travel &amp; Transportasi</option>
+              <option value="Cicilan & Kartu Kredit">Cicilan &amp; Kartu Kredit</option>
+              <option value="Tabungan & Investasi">Tabungan &amp; Investasi</option>
+              <option value="Gaji & Pemasukan">Gaji &amp; Pemasukan</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="field-label" for="tx-desc">Deskripsi / Nama Merchant</label>
+          <input type="text" id="tx-desc" class="input" style="width:100%;" placeholder="Contoh: Tokopedia - Belanja Bulanan" required />
+        </div>
+
+        <div class="form-grid-2">
+          <div>
+            <label class="field-label" for="tx-amount">Nominal (IDR)</label>
+            <input type="number" id="tx-amount" class="input" style="width:100%;" min="1" step="1" placeholder="150000" required />
+          </div>
+          <div>
+            <label class="field-label" for="tx-account">Akun Email / Sumber</label>
+            <input type="text" id="tx-account" class="input" style="width:100%;" placeholder="manual" />
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
+          <button type="button" data-action="close-tx-modal" class="btn btn-light">Batal</button>
+          <button type="submit" class="btn btn-emerald">Simpan Transaksi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: SETTINGS & GMAIL OAUTH2 -->
+  <div id="settings-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h2>Pengaturan Siklus, Gmail &amp; Data</h2>
+        <button type="button" data-action="close-settings-modal" class="btn-icon" style="font-size:20px;">&times;</button>
+      </div>
+
+      <!-- 1. Siklus & Budget -->
+      <div class="setting-box">
+        <span class="field-label" style="color:var(--text-main);">1. Siklus Tutup Buku, Anggaran &amp; Kurs USD</span>
+        <div class="form-grid-2">
+          <div>
+            <label class="field-label" for="set-cutoff-day">Tanggal Mulai Siklus (1&ndash;28)</label>
+            <input type="number" id="set-cutoff-day" class="input" style="width:100%;" min="1" max="28" />
+          </div>
+          <div>
+            <label class="field-label" for="set-budget">Anggaran Bulanan (IDR)</label>
+            <input type="number" id="set-budget" class="input" style="width:100%;" min="0" step="50000" />
+          </div>
+        </div>
+        <div>
+          <label class="field-label" for="set-usd-rate">Kurs Konversi USD ke IDR</label>
+          <input type="number" id="set-usd-rate" class="input" style="width:100%;" min="1000" step="100" />
+        </div>
+      </div>
+
+      <!-- 2. Google OAuth Client ID -->
+      <div class="setting-box">
+        <span class="field-label" style="color:var(--text-main);">2. Google OAuth 2.0 Client ID (Gmail API Read-Only)</span>
+        <input type="text" id="set-google-client-id" class="input" style="width:100%;" placeholder="1234567890-xxxx.apps.googleusercontent.com" />
+        <p style="margin:0;font-size:11.5px;color:var(--text-muted);">
+          Isi Client ID dari Google Cloud Console (Authorized JavaScript origins harus menyertakan domain GitHub Pages Anda) untuk menarik mutasi email secara langsung.
+        </p>
+      </div>
+
+      <!-- 3. Akun Gmail Terdaftar -->
+      <div class="setting-box">
+        <span class="field-label" style="color:var(--text-main);">3. Daftar Akun Gmail Multi-Sync</span>
+        <div id="gmail-accounts-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+        <div style="display:flex;gap:8px;margin-top:4px;">
+          <input type="email" id="new-gmail-input" class="input" style="flex:1;" placeholder="tambah.akun@gmail.com" />
+          <button type="button" data-action="add-gmail-account" class="btn btn-light">+ Tambah</button>
+        </div>
+      </div>
+
+      <!-- 4. Backup & Restore Data (JSON / CSV) -->
+      <div class="setting-box">
+        <span class="field-label" style="color:var(--text-main);">4. Cadangan Data &amp; Uji Coba Demo</span>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button type="button" data-action="export-json" class="btn btn-light" style="flex:1;">Export JSON</button>
+          <label class="btn btn-light clickable" style="flex:1;margin:0;">
+            <span>Import JSON</span>
+            <input type="file" id="import-json-input" accept=".json,application/json" style="display:none;" />
+          </label>
+          <button type="button" data-action="export-csv" class="btn btn-light" style="flex:1;">Export CSV</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;">
+          <button type="button" data-action="demo-sync" class="btn btn-amber-outline" style="flex:1;font-size:12px;">
+            Simulasi Data Demo (Opsional)
+          </button>
+          <button type="button" data-action="purge-demo" class="btn btn-danger-soft" style="flex:1;font-size:12px;">
+            Hapus Data Demo
+          </button>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button type="button" data-action="reset-all-data" class="btn btn-danger-soft" style="margin-right:auto;">Reset Semua</button>
+        <button type="button" data-action="close-settings-modal" class="btn btn-light">Batal</button>
+        <button type="button" data-action="save-settings" class="btn btn-emerald">Simpan Pengaturan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toast-stack" class="toast-stack"></div>
+
+  <!-- Google Identity Services (Optional for Live Gmail Sync) -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. CONSTANTS & PLATFORM GROUPS
+      // =========================================================================
+      const STORAGE_KEY = 'mutasitrack_state_v2';
+      const BANK_PLATFORMS = [
+        'BCA', 'BNI', 'Mandiri', 'BRI', 'SeaBank', 'Bank Jago',
+        'CIMB Niaga', 'Permata', 'BSI', 'Jenius', 'Bank'
+      ];
       const ECOMMERCE_PLATFORMS = [
         'Tokopedia', 'Shopee', 'Blibli', 'Lazada', 'Zalora', 'Bukalapak',
         'Traveloka', 'Tiket.com', 'KAI Access', 'Grab', 'Gojek', 'Agoda',
         'AirAsia', 'Google Play', 'Digital & Tagihan'
       ];
       const WALLET_PAYPAL_PLATFORMS = ['PayPal', 'E-Wallet'];
-// ... existing code ... -->
+
+      const MONTH_NAMES_ID = [
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+      ];
+      const MONTH_SHORT_ID = [
+        'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
+        'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'
+      ];
+
+      // =========================================================================
+      // 2. APPLICATION STATE & CYCLE PERIOD HELPERS
+      // =========================================================================
+      const DEFAULT_STATE = {
+        settings: {
+          cutoffDay: 25,
+          monthlyBudget: 5000000,
+          usdToIdrRate: 16200,
+          googleClientId: ''
+        },
+        gmailAccounts: [
+          { email: 'sihabbudin.asrof@gmail.com', lastSync: 'Belum pernah', processedIds: [] },
+          { email: 'sgenk878@gmail.com', lastSync: 'Belum pernah', processedIds: [] }
+        ],
+        transactions: []
+      };
+
+      let appState = loadState();
+      let activeReportingPeriod = computeReportingPeriod(new Date().toISOString().slice(0, 10), appState.settings.cutoffDay);
+      const tokenCache = {};
+
+      function computeReportingPeriod(isoDateStr, cutoffDay) {
+        const cut = Math.min(28, Math.max(1, Number(cutoffDay) || 25));
+        const parts = (isoDateStr || new Date().toISOString().slice(0, 10)).split('-');
+        let y = parseInt(parts[0], 10);
+        let m = parseInt(parts[1], 10); // 1..12
+        const d = parseInt(parts[2], 10);
+
+        if (cut > 1 && d >= cut) {
+          m += 1;
+          if (m > 12) {
+            m = 1;
+            y += 1;
+          }
+        }
+        return y + '-' + String(m).padStart(2, '0');
+      }
+
+      function getPeriodDateRange(periodYM, cutoffDay) {
+        const cut = Math.min(28, Math.max(1, Number(cutoffDay) || 25));
+        const parts = periodYM.split('-');
+        const y = parseInt(parts[0], 10);
+        const m = parseInt(parts[1], 10); // 1..12
+
+        if (cut === 1) {
+          const lastDay = new Date(y, m, 0).getDate();
+          return {
+            start: y + '-' + String(m).padStart(2, '0') + '-01',
+            end: y + '-' + String(m).padStart(2, '0') + '-' + String(lastDay).padStart(2, '0')
+          };
+        }
+
+        let prevY = y;
+        let prevM = m - 1;
+        if (prevM < 1) {
+          prevM = 12;
+          prevY -= 1;
+        }
+        const start = prevY + '-' + String(prevM).padStart(2, '0') + '-' + String(cut).padStart(2, '0');
+        const end = y + '-' + String(m).padStart(2, '0') + '-' + String(cut - 1).padStart(2, '0');
+        return { start: start, end: end };
+      }
+
+      function shiftPeriod(periodYM, delta) {
+        const parts = periodYM.split('-');
+        let y = parseInt(parts[0], 10);
+        let m = parseInt(parts[1], 10) + delta;
+        while (m > 12) { m -= 12; y += 1; }
+        while (m < 1) { m += 12; y -= 1; }
+        return y + '-' + String(m).padStart(2, '0');
+      }
+
+      // =========================================================================
+      // 3. FORMATTING & SANITIZATION HELPERS
+      // =========================================================================
+      function escapeHTML(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatIDR(num) {
+        const n = Math.round(Number(num) || 0);
+        const sign = n < 0 ? '-' : '';
+        return sign + 'Rp ' + Math.abs(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      }
+
+      function formatPeriodFull(periodYM) {
+        const parts = periodYM.split('-');
+        const y = parts[0];
+        const mIdx = Math.max(0, Math.min(11, parseInt(parts[1], 10) - 1));
+        return MONTH_NAMES_ID[mIdx] + ' ' + y;
+      }
+
+      function formatPeriodShort(periodYM) {
+        const parts = periodYM.split('-');
+        const y = parts[0];
+        const mIdx = Math.max(0, Math.min(11, parseInt(parts[1], 10) - 1));
+        return MONTH_SHORT_ID[mIdx] + ' ' + y;
+      }
+
+      function formatDateID(isoDate) {
+        if (!isoDate) return '-';
+        const parts = isoDate.split('-');
+        if (parts.length !== 3) return isoDate;
+        const mIdx = Math.max(0, Math.min(11, parseInt(parts[1], 10) - 1));
+        return parseInt(parts[2], 10) + ' ' + MONTH_SHORT_ID[mIdx] + ' ' + parts[0];
+      }
+
+      function formatDateVeryShort(isoDate) {
+        if (!isoDate) return '';
+        const parts = isoDate.split('-');
+        if (parts.length !== 3) return isoDate;
+        return parts[2] + '/' + parts[1];
+      }
+
+      function decodeBase64UrlUTF8(b64url) {
+        try {
+          let b64 = b64url.replace(/-/g, '+').replace(/_/g, '/');
+          while (b64.length % 4) b64 += '=';
+          const binStr = atob(b64);
+          const bytes = new Uint8Array(binStr.length);
+          for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+          return new TextDecoder('utf-8').decode(bytes);
+        } catch (e) {
+          return '';
+        }
+      }
+
       // =========================================================================
       // 4. ZERO-DUMMY INITIAL DATA & STATE PERSISTENCE
       // =========================================================================
@@ -75,14 +1045,160 @@
         return [];
       }
 
-      function saveState() {
-// ... existing code ... -->
-        appState.transactions = [];
-        saveState();
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            return {
+              settings: Object.assign({}, DEFAULT_STATE.settings),
+              gmailAccounts: DEFAULT_STATE.gmailAccounts.map(function (a) { return Object.assign({}, a, { processedIds: [] }); }),
+              transactions: buildInitialTransactions()
+            };
+          }
+          const parsed = JSON.parse(raw);
+          return {
+            settings: Object.assign({}, DEFAULT_STATE.settings, parsed.settings || {}),
+            gmailAccounts: Array.isArray(parsed.gmailAccounts) ? parsed.gmailAccounts : DEFAULT_STATE.gmailAccounts,
+            transactions: Array.isArray(parsed.transactions) ? parsed.transactions : []
+          };
+        } catch (e) {
+          return {
+            settings: Object.assign({}, DEFAULT_STATE.settings),
+            gmailAccounts: DEFAULT_STATE.gmailAccounts.map(function (a) { return Object.assign({}, a, { processedIds: [] }); }),
+            transactions: []
+          };
+        }
       }
-// ... existing code ... -->
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        } catch (e) {
+          showToast('Gagal menyimpan ke localStorage browser.', 'error');
+        }
+      }
+
+      function resetAllData() {
+        if (!confirm('Hapus seluruh transaksi dan kembalikan pengaturan ke default?')) return;
+        appState.transactions = [];
+        appState.gmailAccounts.forEach(function (a) {
+          a.processedIds = [];
+          a.lastSync = 'Belum pernah';
+        });
+        saveState();
+        closeModal('settings-modal');
+        renderAll();
+        showToast('Seluruh data berhasil direset.', 'success');
+      }
+
       // =========================================================================
-      // 7. MULTI-PLATFORM EMAIL PARSER & ANTI-PROMO FILTER
+      // 5. DUPLICATE RECONCILIATION & SMART MERGE
+      // =========================================================================
+      function extractBankDestinationMerchant(text) {
+        const upper = (text || '').toUpperCase();
+        const known = [
+          'TOKOPEDIA', 'SHOPEE', 'BLIBLI', 'LAZADA', 'ZALORA', 'BUKALAPAK',
+          'TRAVELOKA', 'TIKET.COM', 'KAI ACCESS', 'GRAB', 'GOJEK', 'AGODA',
+          'AIRASIA', 'GOOGLE PLAY', 'PAYPAL', 'GOPAY', 'OVO', 'DANA', 'LINKAJA',
+          'PLN', 'INDIHOME', 'NETFLIX', 'SPOTIFY', 'APPLE'
+        ];
+        for (let i = 0; i < known.length; i++) {
+          if (upper.indexOf(known[i]) !== -1) {
+            return known[i].charAt(0) + known[i].slice(1).toLowerCase();
+          }
+        }
+        return '';
+      }
+
+      function dateDiffDays(isoA, isoB) {
+        const a = new Date(isoA + 'T00:00:00Z').getTime();
+        const b = new Date(isoB + 'T00:00:00Z').getTime();
+        if (isNaN(a) || isNaN(b)) return 999;
+        return Math.round(Math.abs(a - b) / 86400000);
+      }
+
+      function isBankPlatform(plat) {
+        return BANK_PLATFORMS.indexOf(plat) !== -1;
+      }
+
+      function tryInsertTransaction(newTx) {
+        // Exact duplicate check (same platform, date, amount, and normalized desc)
+        const normDesc = (newTx.desc || '').toLowerCase().trim();
+        for (let i = 0; i < appState.transactions.length; i++) {
+          const ex = appState.transactions[i];
+          if (
+            ex.date === newTx.date &&
+            ex.type === newTx.type &&
+            ex.platform === newTx.platform &&
+            Number(ex.amountIdr) === Number(newTx.amountIdr) &&
+            (ex.desc || '').toLowerCase().trim() === normDesc
+          ) {
+            return { inserted: false, reason: 'exact' };
+          }
+        }
+
+        // Cross-source duplicate check (e.g., Tokopedia Rp 150.000 + BCA VA Rp 151.000 incl. admin fee)
+        const newIsBank = isBankPlatform(newTx.platform);
+        for (let j = 0; j < appState.transactions.length; j++) {
+          const existing = appState.transactions[j];
+          if (existing.type !== newTx.type) continue;
+          if (dateDiffDays(existing.date, newTx.date) > 2) continue;
+
+          const exIsBank = isBankPlatform(existing.platform);
+          if (newIsBank === exIsBank) continue; // Only pair Bank <-> Non-Bank
+
+          const diff = Math.abs(Number(existing.amountIdr) - Number(newTx.amountIdr));
+          if (diff <= 6500) {
+            const bankTx = newIsBank ? newTx : existing;
+            const ecomTx = newIsBank ? existing : newTx;
+
+            const bankUpper = (bankTx.desc || '').toUpperCase();
+            const ecomPlatUpper = (ecomTx.platform || '').toUpperCase();
+            const sameAmount = diff === 0;
+            const mentionsPlatform = ecomPlatUpper && bankUpper.indexOf(ecomPlatUpper) !== -1;
+
+            if (sameAmount || mentionsPlatform) {
+              const mergedAmount = Math.max(Number(bankTx.amountIdr), Number(ecomTx.amountIdr));
+              const adminNote = diff > 0 ? ' + admin ' + formatIDR(diff) : '';
+              existing.amountIdr = mergedAmount;
+              existing.platform = ecomTx.platform;
+              existing.category = ecomTx.category;
+              existing.desc = ecomTx.desc + ' (Dibayar via ' + bankTx.platform + adminNote + ')';
+              return { inserted: false, reason: 'merged' };
+            }
+          }
+        }
+
+        appState.transactions.unshift(newTx);
+        return { inserted: true };
+      }
+
+      function cleanupAllDuplicates() {
+        const snapshot = appState.transactions.slice().reverse();
+        appState.transactions = [];
+        let mergedCount = 0;
+
+        snapshot.forEach(function (tx) {
+          const res = tryInsertTransaction(Object.assign({}, tx));
+          if (!res.inserted) mergedCount++;
+        });
+
+        saveState();
+        renderAll();
+
+        if (mergedCount > 0) {
+          showReconcileBanner(
+            mergedCount + ' Transaksi Dobel Berhasil Digabung',
+            'Mutasi bank/VA dan struk e-commerce yang berpasangan telah disatukan agar pengeluaran tidak terhitung dua kali.'
+          );
+          showToast(mergedCount + ' transaksi dobel berhasil dirapikan!', 'success');
+        } else {
+          showToast('Tidak ditemukan transaksi dobel untuk digabung.', 'info');
+        }
+      }
+
+      // =========================================================================
+      // 6. MULTI-PLATFORM EMAIL PARSER & ANTI-PROMO FILTER
       // =========================================================================
       function isPromotionalEmail(from, subject, bodyText, labelIds) {
         if (Array.isArray(labelIds)) {
@@ -117,7 +1233,7 @@
         const subjUpper = (subject || '').toUpperCase();
         const hay = (from + ' ' + subject + ' ' + bodyText).toUpperCase();
 
-        // 1. Prioritize Bank & Credit Card sender domains first (e.g., kartukreditbca@bca.co.id, bnicreditcard@bni.co.id)
+        // 1. Prioritize Bank & Credit Card sender domains first
         const isBank = /(KLIKBCA|KARTUKREDITBCA|BCA\.CO\.ID|BNICREDITCARD|BNI\.CO\.ID|BANKMANDIRI\.CO\.ID|BRI\.CO\.ID|SEABANK\.CO\.ID|JAGO\.COM|CIMBNIAGA\.CO\.ID|PERMATABANK\.CO\.ID|BANKBSI\.CO\.ID|JENIUS\.COM)/.test(fromUpper) ||
           /(CREDIT CARD TRANSACTION NOTIFICATION|NOTIFIKASI TRANSAKSI BCA|KLIKBCA|MYBCA|BCA VIRTUAL ACCOUNT|LIVIN' BY MANDIRI|BRIMO|BNI MOBILE)/.test(subjUpper);
 
@@ -154,7 +1270,7 @@
           return { platform: bankPlat, category: 'Belanja Online & Harian', isBank: true };
         }
 
-        // 2. Google Play receipts (googleplay-noreply@google.com)
+        // 2. Google Play receipts
         if (/GOOGLEPLAY-NOREPLY@GOOGLE\.COM|PAYMENTS-NOREPLY@GOOGLE\.COM|GOOGLE PLAY/.test(hay)) {
           return { platform: 'Google Play', category: 'Tagihan & Layanan Digital', isBank: false };
         }
@@ -190,7 +1306,6 @@
 
       function parseIDRDigits(rawStr) {
         if (!rawStr) return 0;
-        // Strip Indonesian ",00" or international ".00" decimal cents before removing thousand separators
         const withoutCents = rawStr.trim().replace(/[,.]\d{2}$/, '');
         const cleaned = withoutCents.replace(/[^\d]/g, '');
         return parseInt(cleaned, 10) || 0;
@@ -213,7 +1328,7 @@
           des: '12', desember: '12', dec: '12', december: '12'
         };
 
-        // DD MMM YYYY (e.g., 30 Nov 2026)
+        // DD MMM YYYY
         const textMatch = rawText.match(/(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/);
         if (textMatch) {
           const d = textMatch[1].padStart(2, '0');
@@ -221,7 +1336,7 @@
           if (m) return textMatch[3] + '-' + m + '-' + d;
         }
 
-        // MMM DD, YYYY (e.g., Nov 30, 2026 in Google Play / PayPal)
+        // MMM DD, YYYY
         const usTextMatch = rawText.match(/([A-Za-z]+)\s+(\d{1,2}),?\s+(\d{4})/);
         if (usTextMatch) {
           const m = monthMap[usTextMatch[1].toLowerCase()];
@@ -229,7 +1344,7 @@
           if (m) return usTextMatch[3] + '-' + m + '-' + d;
         }
 
-        // DD-MM-YYYY or DD/MM/YYYY (e.g., 30-11-2026 14:22:10 WIB or 30/11/2026 14:15)
+        // DD-MM-YYYY or DD/MM/YYYY
         const numMatch = rawText.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
         if (numMatch) {
           const d = numMatch[1].padStart(2, '0');
@@ -239,14 +1354,15 @@
         }
         return fallbackISO;
       }
-// ... existing code ...
+
       function parseMultiPlatformEmail(opts) {
         if (isPromotionalEmail(opts.from, opts.subject, opts.bodyText, opts.labelIds)) {
           return null;
         }
 
         const meta = detectPlatformAndCategory(opts.from, opts.subject, opts.bodyText);
-        const dateMatch = opts.bodyText.match(/(?:Pada Tanggal|Tanggal Transaksi|Tanggal Pembayaran|Order date|Tanggal|Date)\s*[:\-]\s*([^\n\r]+)/i);
+        const dateMatch = opts.bodyText.match(/(?:Pada Tanggal|Tanggal Transaksi|Tanggal Pembayaran|Order date|Tanggal|Date)\s*[:\-]\s*([^
+]+)/i);
         const txDate = dateMatch ? parseEmailDate(dateMatch[1], opts.fallbackDate) : opts.fallbackDate;
 
         let originalCurrency = 'IDR';
@@ -254,7 +1370,7 @@
         let amountIdr = 0;
         let bankAdminFee = 0;
 
-        // Detect USD amount (supports both "USD 0,99", "USD 0.99", and "$12.50")
+        // Detect USD amount
         const usdMatch = opts.bodyText.match(/(?:Nominal Transaksi|Total|Sejumlah)?\s*[:\-]?\s*(?:USD|\$)\s*(\d+(?:[.,]\d{1,2})?)/i);
         if (usdMatch && (meta.platform === 'PayPal' || /USD|\$/.test(opts.bodyText))) {
           originalCurrency = 'USD';
@@ -292,7 +1408,8 @@
 
         if (amountIdr <= 0) return null;
 
-        const merchantMatch = opts.bodyText.match(/(?:Merchant\s*\/\s*ATM|Nama Merchant|Nama Perusahaan\s*\/\s*Produk|Tujuan Transfer|Nama Penerima|Pembayaran ke|Transfer ke|Item|Merchant|Toko|Penerima|Payment to)\s*[:\-]\s*([^\n\r]+)/i);
+        const merchantMatch = opts.bodyText.match(/(?:Merchant\s*\/\s*ATM|Nama Merchant|Nama Perusahaan\s*\/\s*Produk|Tujuan Transfer|Nama Penerima|Pembayaran ke|Transfer ke|Item|Merchant|Toko|Penerima|Payment to)\s*[:\-]\s*([^
+]+)/i);
         let merchant = merchantMatch ? merchantMatch[1].trim() : '';
 
         if (meta.isBank && !/(KARTUKREDITBCA|BNICREDITCARD)/i.test(opts.from || '')) {
@@ -332,7 +1449,7 @@
       }
 
       // =========================================================================
-      // 8. GMAIL OAUTH2 & MULTI-ACCOUNT SYNC
+      // 7. GMAIL OAUTH2 & MULTI-ACCOUNT SYNC
       // =========================================================================
       const GMAIL_SEARCH_QUERY = [
         '-category:promotions -category:social',
@@ -344,7 +1461,7 @@
         'OR subject:("Notifikasi Transaksi" OR "Credit Card Transaction Notification" OR "Notifikasi Pembayaran" OR "Receipt for Your Payment" OR "Google Play Order Receipt" OR "Pembayaran Berhasil" OR "Transfer Berhasil" OR "Konfirmasi Pesanan" OR "E-Ticket")',
         ')'
       ].join(' ');
-// ... existing code ...
+
       function extractGmailText(payload) {
         if (!payload) return '';
         const plainChunks = [];
@@ -357,7 +1474,6 @@
             const decoded = decodeBase64UrlUTF8(part.body.data);
             if (mime === 'text/plain') {
               const trimmedPlain = decoded.trim();
-              // Ignore single-dash placeholder in text/plain (e.g., kartukreditbca@bca.co.id)
               if (trimmedPlain && trimmedPlain !== '-') {
                 plainChunks.push(trimmedPlain);
               }
@@ -372,13 +1488,13 @@
         const structuredLines = [];
         if (htmlChunks.length > 0) {
           try {
-            const doc = new DOMParser().parseFromString(htmlChunks.join('\n'), 'text/html');
-            // Remove style and script blocks so CSS selectors/rules do not pollute extracted text
+            const doc = new DOMParser().parseFromString(htmlChunks.join('
+'), 'text/html');
             doc.querySelectorAll('style, script, head').forEach(function (el) { el.remove(); });
 
             doc.querySelectorAll('tr').forEach(function (tr) {
               const cols = Array.from(tr.querySelectorAll('td, th'))
-                .map(function (el) { return el.textContent.replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim(); })
+                .map(function (el) { return el.textContent.replace(/ /g, ' ').replace(/\s+/g, ' ').trim(); })
                 .filter(function (txt) { return txt && txt !== ':'; });
               if (cols.length >= 2) {
                 structuredLines.push(cols[0].replace(/:$/, '').trim() + ' : ' + cols.slice(1).join(' ').trim());
@@ -389,7 +1505,7 @@
 
             doc.querySelectorAll('p, div, li').forEach(function (blk) {
               if (blk.querySelector('table, tr, td, div, p')) return;
-              const txt = blk.textContent.replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+              const txt = blk.textContent.replace(/ /g, ' ').replace(/\s+/g, ' ').trim();
               if (txt) structuredLines.push(txt);
             });
           } catch (e) {
@@ -397,26 +1513,141 @@
           }
         }
 
-        const combined = structuredLines.concat(plainChunks).join('\n').trim();
-        return combined;
+        return structuredLines.concat(plainChunks).join('
+').trim();
+      }
+
+      function requestGmailAccessToken(email, clientId) {
+        return new Promise(function (resolve, reject) {
+          if (tokenCache[email] && tokenCache[email].expiresAt > Date.now() + 60000) {
+            resolve(tokenCache[email].token);
+            return;
+          }
+          if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
+            reject(new Error('Library Google Identity Services belum dimuat atau diblokir browser.'));
+            return;
+          }
+          const client = window.google.accounts.oauth2.initTokenClient({
+            client_id: clientId,
+            scope: 'https://www.googleapis.com/auth/gmail.readonly',
+            hint: email,
+            callback: function (resp) {
+              if (resp && resp.access_token) {
+                tokenCache[email] = {
+                  token: resp.access_token,
+                  expiresAt: Date.now() + ((Number(resp.expires_in) || 3600) * 1000)
+                };
+                resolve(resp.access_token);
+              } else {
+                reject(new Error(resp && resp.error ? resp.error : 'Otorisasi Gmail dibatalkan.'));
+              }
+            }
+          });
+          client.requestAccessToken({ prompt: '' });
+        });
       }
 
       async function syncSingleGmailAccount(email, notifyIndividually) {
-// ... existing code ...
-            const fallbackDate = new Date(Number(msgFull.internalDate) || Date.now()).toISOString().slice(0, 10);
+        const clientId = (appState.settings.googleClientId || '').trim();
+        if (!clientId) {
+          openSettingsModal();
+          showToast('Masukkan Google OAuth Client ID di Pengaturan atau gunakan Simulasi Data Demo.', 'info');
+          return { added: 0, merged: 0 };
+        }
 
-            const bodyText = extractGmailText(msgFull.payload);
-            const parsed = parseMultiPlatformEmail({
-              accountEmail: email,
-              from: from,
-              subject: subject,
-              bodyText: bodyText,
-              fallbackDate: fallbackDate,
-              labelIds: msgFull.labelIds || []
-            });
+        const accObj = appState.gmailAccounts.find(function (a) { return a.email === email; });
+        if (!accObj) return { added: 0, merged: 0 };
+        if (!Array.isArray(accObj.processedIds)) accObj.processedIds = [];
 
-            accObj.processedIds.push(msgMeta.id);
-// ... existing code ...
+        const token = await requestGmailAccessToken(email, clientId);
+        const listUrl = 'https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=40&q=' + encodeURIComponent(GMAIL_SEARCH_QUERY);
+        const listResp = await fetch(listUrl, { headers: { Authorization: 'Bearer ' + token } });
+        if (!listResp.ok) throw new Error('Gagal membaca daftar pesan Gmail (' + listResp.status + ')');
+
+        const listData = await listResp.json();
+        const messages = Array.isArray(listData.messages) ? listData.messages : [];
+        let added = 0;
+        let merged = 0;
+
+        for (let i = 0; i < messages.length; i++) {
+          const msgMeta = messages[i];
+          if (accObj.processedIds.indexOf(msgMeta.id) !== -1) continue;
+
+          const msgResp = await fetch(
+            'https://gmail.googleapis.com/gmail/v1/users/me/messages/' + encodeURIComponent(msgMeta.id) + '?format=full',
+            { headers: { Authorization: 'Bearer ' + token } }
+          );
+          if (!msgResp.ok) continue;
+
+          const msgFull = await msgResp.json();
+          const headers = (msgFull.payload && msgFull.payload.headers) || [];
+          const getHeader = function (name) {
+            const h = headers.find(function (x) { return x.name && x.name.toLowerCase() === name.toLowerCase(); });
+            return h ? h.value : '';
+          };
+
+          const from = getHeader('From');
+          const subject = getHeader('Subject');
+          const fallbackDate = new Date(Number(msgFull.internalDate) || Date.now()).toISOString().slice(0, 10);
+          const bodyText = extractGmailText(msgFull.payload);
+
+          const parsed = parseMultiPlatformEmail({
+            accountEmail: email,
+            from: from,
+            subject: subject,
+            bodyText: bodyText,
+            fallbackDate: fallbackDate,
+            labelIds: msgFull.labelIds || []
+          });
+
+          accObj.processedIds.push(msgMeta.id);
+          if (parsed) {
+            const res = tryInsertTransaction(parsed);
+            if (res.inserted) added++;
+            else if (res.reason === 'merged') merged++;
+          }
+        }
+
+        accObj.lastSync = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
+        saveState();
+        if (notifyIndividually) {
+          renderAll();
+          showToast('Sync ' + email + ': ' + added + ' baru, ' + merged + ' digabung.', 'success');
+        }
+        return { added: added, merged: merged };
+      }
+
+      async function syncAllGmailAccounts() {
+        const clientId = (appState.settings.googleClientId || '').trim();
+        if (!clientId) {
+          openSettingsModal();
+          showToast('Isi Google OAuth Client ID terlebih dahulu, atau jalankan Simulasi Data Demo.', 'info');
+          return;
+        }
+
+        const btn = document.getElementById('btn-sync-gmail');
+        if (btn) btn.disabled = true;
+
+        let totalAdded = 0;
+        let totalMerged = 0;
+        try {
+          for (let i = 0; i < appState.gmailAccounts.length; i++) {
+            const res = await syncSingleGmailAccount(appState.gmailAccounts[i].email, false);
+            totalAdded += res.added;
+            totalMerged += res.merged;
+          }
+          renderAll();
+          showToast('Sync selesai: ' + totalAdded + ' transaksi baru, ' + totalMerged + ' dobel digabung.', 'success');
+        } catch (err) {
+          showToast(err.message || 'Gagal melakukan sinkronisasi Gmail.', 'error');
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      }
+
+      // =========================================================================
+      // 8. DEMO SIMULATION & PURGE
+      // =========================================================================
       function runDemoSyncTwoAccounts() {
         const demoBatch = [
           // Paired Tokopedia (Rp 150.000) + BCA VA (Rp 151.000 inc. Rp 1.000 admin fee) on 30 Nov 2026 -> December cycle!
@@ -424,14 +1655,21 @@
             accountEmail: 'sihabbudin.asrof@gmail.com',
             from: 'tokopedia.com',
             subject: 'Pembayaran Berhasil Tokopedia Invoice INV/20261130/MPL',
-            bodyText: 'Pembayaran Berhasil\nNama Merchant : Tokopedia - Aksesoris & Perlengkapan\nTanggal Pembayaran : 30 Nov 2026\nTotal Pembayaran : Rp 150.000',
+            bodyText: 'Pembayaran Berhasil
+Nama Merchant : Tokopedia - Aksesoris & Perlengkapan
+Tanggal Pembayaran : 30 Nov 2026
+Total Pembayaran : Rp 150.000',
             fallbackDate: '2026-11-30'
           },
           {
             accountEmail: 'sihabbudin.asrof@gmail.com',
             from: 'bca@bca.co.id',
             subject: 'Notifikasi Transaksi BCA Virtual Account',
-            bodyText: 'Tujuan Transfer : TOKOPEDIA\nPada Tanggal : 30 Nov 2026\nNominal : IDR 150.000,00\nBiaya Admin : IDR 1.000,00\nTotal Debet : IDR 151.000,00',
+            bodyText: 'Tujuan Transfer : TOKOPEDIA
+Pada Tanggal : 30 Nov 2026
+Nominal : IDR 150.000,00
+Biaya Admin : IDR 1.000,00
+Total Debet : IDR 151.000,00',
             fallbackDate: '2026-11-30'
           },
           // Shopee on sgenk878@gmail.com
@@ -439,7 +1677,10 @@
             accountEmail: 'sgenk878@gmail.com',
             from: 'shopee.co.id',
             subject: 'Pembayaran Berhasil Shopee #261202XYZ',
-            bodyText: 'Pembayaran Berhasil\nNama Merchant : Shopee - Perlengkapan Anak\nTanggal Pembayaran : 02 Des 2026\nTotal Pembayaran : Rp 285.000',
+            bodyText: 'Pembayaran Berhasil
+Nama Merchant : Shopee - Perlengkapan Anak
+Tanggal Pembayaran : 02 Des 2026
+Total Pembayaran : Rp 285.000',
             fallbackDate: '2026-12-02'
           },
           // BNI CC USD -> IDR on sgenk878@gmail.com
@@ -447,8 +1688,20 @@
             accountEmail: 'sgenk878@gmail.com',
             from: 'bnicreditcard@bni.co.id',
             subject: 'Notifikasi Transaksi Kartu Kredit BNI',
-            bodyText: 'Nama Merchant : PAYPAL *CLOUDSECV86\nTanggal Transaksi : 03/12/2026 10:15\nNominal Transaksi : USD 0,99',
+            bodyText: 'Nama Merchant : PAYPAL *CLOUDSECV86
+Tanggal Transaksi : 03/12/2026 10:15
+Nominal Transaksi : USD 0,99',
             fallbackDate: '2026-12-03'
+          },
+          // Salary / Income on BCA
+          {
+            accountEmail: 'sihabbudin.asrof@gmail.com',
+            from: 'klikbca@bca.co.id',
+            subject: 'Notifikasi Transaksi BCA - Transfer Masuk',
+            bodyText: 'Keterangan : PAYROLL GAJI BULANAN
+Pada Tanggal : 26 Nov 2026
+Nominal Transaksi : IDR 7.500.000,00',
+            fallbackDate: '2026-11-26'
           },
           // Promo email from KlikBCA that must be ignored
           {
@@ -479,12 +1732,15 @@
           }
         });
 
+        // Switch active cycle to December 2026 so demo transactions appear immediately
+        activeReportingPeriod = '2026-12';
+
         saveState();
         closeModal('settings-modal');
         renderAll();
         showReconcileBanner(
           'Simulasi Data Demo Selesai (' + added + ' Transaksi Demo, ' + merged + ' Dobel Digabung)',
-          'Anda dapat menghapus data simulasi ini kapan saja melalui Pengaturan Siklus & Gmail -> "Hapus Data Demo".'
+          'Anda dapat menghapus data simulasi ini kapan saja melalui Pengaturan -> "Hapus Data Demo".'
         );
         showToast('Simulasi selesai: ' + added + ' masuk, ' + merged + ' dobel digabung!', 'success');
       }
@@ -503,7 +1759,70 @@
           showToast('Tidak ada data demo yang tersimpan.', 'info');
         }
       }
-// ... existing code ...
+
+      // =========================================================================
+      // 9. EXPORT / IMPORT JSON & CSV
+      // =========================================================================
+      function exportJSONFile() {
+        const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+        triggerDownload(blob, 'mutasitrack-backup-' + new Date().toISOString().slice(0, 10) + '.json');
+        showToast('File JSON berhasil diekspor.', 'success');
+      }
+
+      function importJSONFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (!parsed || !Array.isArray(parsed.transactions)) {
+              throw new Error('Format file JSON tidak valid.');
+            }
+            appState.transactions = parsed.transactions;
+            if (parsed.settings) {
+              appState.settings = Object.assign({}, appState.settings, parsed.settings);
+            }
+            if (Array.isArray(parsed.gmailAccounts)) {
+              appState.gmailAccounts = parsed.gmailAccounts;
+            }
+            saveState();
+            closeModal('settings-modal');
+            renderAll();
+            showToast('Import berhasil: ' + appState.transactions.length + ' transaksi dimuat.', 'success');
+          } catch (err) {
+            showToast(err.message || 'Gagal membaca file JSON.', 'error');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      function exportCSVFile() {
+        const headers = ['ID', 'Tanggal', 'Tipe', 'Platform', 'Kategori', 'Deskripsi', 'Nominal_IDR', 'Akun_Email'];
+        const rows = appState.transactions.map(function (t) {
+          return [
+            t.id, t.date, t.type, t.platform, t.category, t.desc, t.amountIdr, t.accountEmail || ''
+          ].map(function (val) {
+            return '"' + String(val == null ? '' : val).replace(/"/g, '""') + '"';
+          }).join(',');
+        });
+        const csvContent = '﻿' + [headers.join(',')].concat(rows).join('
+');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        triggerDownload(blob, 'mutasitrack-transaksi-' + new Date().toISOString().slice(0, 10) + '.csv');
+        showToast('File CSV berhasil diekspor.', 'success');
+      }
+
+      function triggerDownload(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      }
+
       // =========================================================================
       // 10. PURE INLINE SVG CHARTS (ZERO EXTERNAL JS)
       // =========================================================================
@@ -614,7 +1933,41 @@
 
         // 3. Platform Bar Breakdown
         const barBox = document.getElementById('svg-bar-container');
-// ... existing code ...
+        const platTotals = {};
+        outTxs.forEach(function (t) {
+          platTotals[t.platform] = (platTotals[t.platform] || 0) + Number(t.amountIdr);
+        });
+        const platEntries = Object.entries(platTotals).sort(function (a, b) { return b[1] - a[1]; });
+
+        if (platEntries.length === 0 || totalOut <= 0) {
+          barBox.innerHTML = '<div style="padding:18px;text-align:center;color:var(--text-muted);font-size:13px;">Belum ada rincian platform pada siklus ' + escapeHTML(shortLabel) + '.</div>';
+        } else {
+          const maxPlat = platEntries[0][1] || 1;
+          barBox.innerHTML = platEntries.map(function (entry) {
+            const pctWidth = Math.max(4, Math.round((entry[1] / maxPlat) * 100));
+            const sharePct = Math.round((entry[1] / totalOut) * 100);
+            return '<div>' +
+              '<div class="bar-row-top">' +
+                '<span>' + escapeHTML(entry[0]) + '</span>' +
+                '<span>' + formatIDR(entry[1]) + ' (' + sharePct + '%)</span>' +
+              '</div>' +
+              '<div class="bar-track">' +
+                '<div class="bar-fill" style="width:' + pctWidth + '%;"></div>' +
+              '</div>' +
+            '</div>';
+          }).join('');
+        }
+      }
+
+      // =========================================================================
+      // 11. MAIN RENDER PIPELINE
+      // =========================================================================
+      function getPlatformBadgeClass(plat) {
+        if (BANK_PLATFORMS.indexOf(plat) !== -1) return 'badge badge-bank';
+        if (WALLET_PAYPAL_PLATFORMS.indexOf(plat) !== -1) return 'badge badge-wallet';
+        return 'badge badge-ecom';
+      }
+
       function renderTransactionList(list) {
         const mobileEl = document.getElementById('tx-mobile-list');
         const tbodyEl = document.getElementById('tx-desktop-tbody');
@@ -628,10 +1981,11 @@
                 '</div>' +
                 '<p style="margin:0;font-weight:800;color:var(--text-main);font-size:15px;">Belum Ada Transaksi Tercatat</p>' +
                 '<p style="margin:6px 0 14px;font-size:12.5px;color:var(--text-sub);line-height:1.5;">' +
-                  'Hubungkan akun Gmail Anda (<strong>sihabbudin.asrof@gmail.com</strong> &amp; <strong>sgenk878@gmail.com</strong>) lalu ketuk <strong>Sync Semua Akun</strong> untuk menarik mutasi asli dari email, atau catat transaksi secara manual.' +
+                  'Hubungkan akun Gmail Anda (<strong>sihabbudin.asrof@gmail.com</strong> &amp; <strong>sgenk878@gmail.com</strong>) lalu ketuk <strong>Sync Semua Akun</strong> untuk menarik mutasi asli dari email, catat manual, atau coba <strong>Simulasi Data Demo</strong> di Pengaturan.' +
                 '</p>' +
                 '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;">' +
                   '<button type="button" data-action="sync-all-gmail" class="btn btn-emerald">Sync Semua Akun Gmail</button>' +
+                  '<button type="button" data-action="demo-sync" class="btn btn-amber-outline">Coba Simulasi Demo</button>' +
                   '<button type="button" data-action="open-tx-modal" class="btn btn-light">+ Tambah Transaksi</button>' +
                 '</div>' +
               '</div>'
@@ -645,13 +1999,399 @@
         }
 
         // Mobile Cards
-// ... existing code ...
-            case 'export-csv':
-              exportCSVFile();
-              break;
-            case 'purge-demo':
-              purgeDemoTransactions();
-              break;
+        mobileEl.innerHTML = list.map(function (t) {
+          const isIn = t.type === 'IN';
+          const amtClass = isIn ? 'amount-in' : 'amount-out';
+          const sign = isIn ? '+ ' : '- ';
+          return '<div class="mobile-tx-card">' +
+            '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">' +
+              '<div>' +
+                '<span class="' + getPlatformBadgeClass(t.platform) + '">' + escapeHTML(t.platform) + '</span> ' +
+                '<span style="font-size:11.5px;color:var(--text-muted);">' + escapeHTML(formatDateID(t.date)) + '</span>' +
+              '</div>' +
+              '<div class="' + amtClass + '" style="font-size:14px;">' + sign + formatIDR(t.amountIdr) + '</div>' +
+            '</div>' +
+            '<div style="font-weight:700;font-size:13.5px;margin-top:6px;">' + escapeHTML(t.desc) + '</div>' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:11.5px;color:var(--text-muted);">' +
+              '<span>' + escapeHTML(t.category) + ' &bull; ' + escapeHTML(t.accountEmail || 'manual') + '</span>' +
+              '<div>' +
+                '<button type="button" data-action="edit-tx" data-id="' + escapeHTML(t.id) + '" class="btn-icon" title="Edit">Edit</button>' +
+                '<button type="button" data-action="delete-tx" data-id="' + escapeHTML(t.id) + '" class="btn-icon del" title="Hapus">Hapus</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+
+        // Desktop Table Rows
+        tbodyEl.innerHTML = list.map(function (t) {
+          const isIn = t.type === 'IN';
+          const amtClass = isIn ? 'amount-in' : 'amount-out';
+          const sign = isIn ? '+ ' : '- ';
+          return '<tr>' +
+            '<td style="white-space:nowrap;font-weight:600;">' + escapeHTML(formatDateID(t.date)) + '</td>' +
+            '<td><span class="' + getPlatformBadgeClass(t.platform) + '">' + escapeHTML(t.platform) + '</span></td>' +
+            '<td style="font-size:12.5px;color:var(--text-sub);">' + escapeHTML(t.category) + '</td>' +
+            '<td style="font-weight:600;max-width:340px;">' + escapeHTML(t.desc) + '</td>' +
+            '<td style="font-size:12px;color:var(--text-muted);">' + escapeHTML(t.accountEmail || 'manual') + '</td>' +
+            '<td style="text-align:right;white-space:nowrap;" class="' + amtClass + '">' + sign + formatIDR(t.amountIdr) + '</td>' +
+            '<td style="text-align:right;white-space:nowrap;">' +
+              '<button type="button" data-action="edit-tx" data-id="' + escapeHTML(t.id) + '" class="btn-icon" title="Edit">Edit</button>' +
+              '<button type="button" data-action="delete-tx" data-id="' + escapeHTML(t.id) + '" class="btn-icon del" title="Hapus">Hapus</button>' +
+            '</td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      function renderAll() {
+        const cutoff = appState.settings.cutoffDay;
+        const range = getPeriodDateRange(activeReportingPeriod, cutoff);
+
+        document.getElementById('active-period-label').textContent = formatPeriodFull(activeReportingPeriod);
+        document.getElementById('active-period-range').textContent = formatDateID(range.start) + ' – ' + formatDateID(range.end);
+        document.getElementById('kpi-period-badge').textContent = formatPeriodShort(activeReportingPeriod);
+
+        // Filter transactions belonging to the active cycle
+        const periodTxs = appState.transactions
+          .filter(function (t) {
+            return computeReportingPeriod(t.date, cutoff) === activeReportingPeriod;
+          })
+          .sort(function (a, b) {
+            return (b.date || '').localeCompare(a.date || '');
+          });
+
+        const outTxs = periodTxs.filter(function (t) { return t.type === 'OUT'; });
+        const inTxs = periodTxs.filter(function (t) { return t.type === 'IN'; });
+
+        const totalOut = outTxs.reduce(function (s, t) { return s + Number(t.amountIdr || 0); }, 0);
+        const totalIn = inTxs.reduce(function (s, t) { return s + Number(t.amountIdr || 0); }, 0);
+        const netFlow = totalIn - totalOut;
+        const budget = Number(appState.settings.monthlyBudget) || 0;
+        const budgetRem = budget - totalOut;
+        const pctUsed = budget > 0 ? Math.min(100, Math.round((totalOut / budget) * 100)) : 0;
+
+        document.getElementById('kpi-total-out').textContent = formatIDR(totalOut);
+        document.getElementById('kpi-out-count').textContent = outTxs.length + ' transaksi keluar';
+
+        document.getElementById('kpi-total-in').textContent = formatIDR(totalIn);
+        document.getElementById('kpi-in-count').textContent = inTxs.length + ' transaksi masuk';
+
+        const remEl = document.getElementById('kpi-budget-rem');
+        remEl.textContent = formatIDR(budgetRem);
+        remEl.style.color = budgetRem < 0 ? 'var(--rose-600)' : 'var(--text-main)';
+
+        const barEl = document.getElementById('kpi-budget-bar');
+        barEl.style.width = pctUsed + '%';
+        barEl.style.background = pctUsed >= 90 ? 'var(--rose-600)' : (pctUsed >= 75 ? 'var(--amber-600)' : 'var(--emerald-600)');
+        document.getElementById('kpi-budget-note').textContent = pctUsed + '% terpakai dari ' + formatIDR(budget);
+
+        const netEl = document.getElementById('kpi-net-flow');
+        netEl.textContent = (netFlow > 0 ? '+ ' : '') + formatIDR(netFlow);
+        netEl.style.color = netFlow >= 0 ? 'var(--emerald-600)' : 'var(--rose-600)';
+        document.getElementById('kpi-acct-status').textContent = appState.gmailAccounts.length + ' akun Gmail terdaftar';
+
+        // Render Charts
+        renderInlineSvgCharts(outTxs, totalOut);
+
+        // Apply UI search & dropdown filters
+        const searchVal = (document.getElementById('filter-search').value || '').toLowerCase().trim();
+        const sourceVal = document.getElementById('filter-source').value;
+        const catVal = document.getElementById('filter-category').value;
+        const typeVal = document.getElementById('filter-type').value;
+
+        const filteredList = periodTxs.filter(function (t) {
+          if (typeVal !== 'ALL' && t.type !== typeVal) return false;
+          if (catVal !== 'ALL' && t.category !== catVal) return false;
+          if (sourceVal === 'BANK' && BANK_PLATFORMS.indexOf(t.platform) === -1) return false;
+          if (sourceVal === 'ECOM' && ECOMMERCE_PLATFORMS.indexOf(t.platform) === -1) return false;
+          if (sourceVal === 'WALLET' && WALLET_PAYPAL_PLATFORMS.indexOf(t.platform) === -1) return false;
+          if (searchVal) {
+            const blob = (t.desc + ' ' + t.platform + ' ' + t.category + ' ' + (t.accountEmail || '')).toLowerCase();
+            if (blob.indexOf(searchVal) === -1) return false;
           }
+          return true;
         });
-// ... existing code ...
+
+        document.getElementById('tx-subtitle').textContent =
+          'Menampilkan ' + filteredList.length + ' dari ' + periodTxs.length + ' transaksi pada siklus ' + formatPeriodFull(activeReportingPeriod);
+
+        renderTransactionList(filteredList);
+      }
+
+      // =========================================================================
+      // 12. MODALS, TOASTS & EVENT LISTENERS
+      // =========================================================================
+      function showToast(msg, type) {
+        const stack = document.getElementById('toast-stack');
+        const el = document.createElement('div');
+        el.className = 'toast' + (type ? ' ' + type : '');
+        el.textContent = msg;
+        stack.appendChild(el);
+        setTimeout(function () {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.2s ease';
+          setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 220);
+        }, 3400);
+      }
+
+      function showReconcileBanner(title, desc) {
+        document.getElementById('reconcile-banner-title').textContent = title;
+        document.getElementById('reconcile-banner-desc').textContent = desc;
+        document.getElementById('reconcile-banner').classList.add('show');
+      }
+
+      function openModal(id) {
+        document.getElementById(id).classList.add('open');
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.remove('open');
+      }
+
+      function openTxModal(txId) {
+        const form = document.getElementById('tx-form');
+        form.reset();
+        if (txId) {
+          const tx = appState.transactions.find(function (t) { return t.id === txId; });
+          if (!tx) return;
+          document.getElementById('tx-modal-title').textContent = 'Edit Transaksi';
+          document.getElementById('tx-id').value = tx.id;
+          document.getElementById('tx-date').value = tx.date;
+          document.getElementById('tx-type').value = tx.type;
+          document.getElementById('tx-platform').value = tx.platform;
+          document.getElementById('tx-category').value = tx.category;
+          document.getElementById('tx-desc').value = tx.desc;
+          document.getElementById('tx-amount').value = tx.amountIdr;
+          document.getElementById('tx-account').value = tx.accountEmail || 'manual';
+        } else {
+          document.getElementById('tx-modal-title').textContent = 'Tambah Transaksi Manual';
+          document.getElementById('tx-id').value = '';
+          document.getElementById('tx-date').value = new Date().toISOString().slice(0, 10);
+          document.getElementById('tx-type').value = 'OUT';
+          document.getElementById('tx-account').value = 'manual';
+        }
+        openModal('tx-modal');
+      }
+
+      function renderGmailAccountsSettings() {
+        const container = document.getElementById('gmail-accounts-list');
+        if (appState.gmailAccounts.length === 0) {
+          container.innerHTML = '<div style="font-size:12px;color:var(--text-muted);">Belum ada akun Gmail terdaftar.</div>';
+          return;
+        }
+        container.innerHTML = appState.gmailAccounts.map(function (acc) {
+          return '<div class="account-row">' +
+            '<div>' +
+              '<div style="font-weight:700;">' + escapeHTML(acc.email) + '</div>' +
+              '<div style="font-size:11px;color:var(--text-muted);">Sync terakhir: ' + escapeHTML(acc.lastSync || 'Belum pernah') + '</div>' +
+            '</div>' +
+            '<div style="display:flex;gap:4px;">' +
+              '<button type="button" data-action="sync-one-gmail" data-email="' + escapeHTML(acc.email) + '" class="btn btn-light" style="padding:5px 9px;font-size:11.5px;">Sync</button>' +
+              '<button type="button" data-action="remove-gmail" data-email="' + escapeHTML(acc.email) + '" class="btn-icon del" title="Hapus akun">&times;</button>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
+
+      function openSettingsModal() {
+        document.getElementById('set-cutoff-day').value = appState.settings.cutoffDay;
+        document.getElementById('set-budget').value = appState.settings.monthlyBudget;
+        document.getElementById('set-usd-rate').value = appState.settings.usdToIdrRate;
+        document.getElementById('set-google-client-id').value = appState.settings.googleClientId || '';
+        renderGmailAccountsSettings();
+        openModal('settings-modal');
+      }
+
+      function saveSettingsFromModal() {
+        const cut = Math.min(28, Math.max(1, parseInt(document.getElementById('set-cutoff-day').value, 10) || 25));
+        const budget = Math.max(0, parseInt(document.getElementById('set-budget').value, 10) || 0);
+        const usdRate = Math.max(1000, parseInt(document.getElementById('set-usd-rate').value, 10) || 16200);
+        const clientId = document.getElementById('set-google-client-id').value.trim();
+
+        appState.settings.cutoffDay = cut;
+        appState.settings.monthlyBudget = budget;
+        appState.settings.usdToIdrRate = usdRate;
+        appState.settings.googleClientId = clientId;
+
+        activeReportingPeriod = computeReportingPeriod(new Date().toISOString().slice(0, 10), cut);
+        saveState();
+        closeModal('settings-modal');
+        renderAll();
+        showToast('Pengaturan berhasil disimpan.', 'success');
+      }
+
+      // Global Event Delegation
+      document.addEventListener('click', function (e) {
+        const target = e.target.closest('[data-action]');
+        if (!target) {
+          if (e.target.classList.contains('modal-backdrop')) {
+            e.target.classList.remove('open');
+          }
+          return;
+        }
+
+        const action = target.getAttribute('data-action');
+        switch (action) {
+          case 'prev-period':
+            activeReportingPeriod = shiftPeriod(activeReportingPeriod, -1);
+            renderAll();
+            break;
+          case 'next-period':
+            activeReportingPeriod = shiftPeriod(activeReportingPeriod, 1);
+            renderAll();
+            break;
+          case 'cleanup-duplicates':
+            cleanupAllDuplicates();
+            break;
+          case 'sync-all-gmail':
+            syncAllGmailAccounts();
+            break;
+          case 'sync-one-gmail':
+            syncSingleGmailAccount(target.getAttribute('data-email'), true).catch(function (err) {
+              showToast(err.message || 'Gagal sync akun Gmail.', 'error');
+            });
+            break;
+          case 'open-tx-modal':
+            openTxModal(null);
+            break;
+          case 'close-tx-modal':
+            closeModal('tx-modal');
+            break;
+          case 'edit-tx':
+            openTxModal(target.getAttribute('data-id'));
+            break;
+          case 'delete-tx': {
+            const delId = target.getAttribute('data-id');
+            if (confirm('Hapus transaksi ini?')) {
+              appState.transactions = appState.transactions.filter(function (t) { return t.id !== delId; });
+              saveState();
+              renderAll();
+              showToast('Transaksi dihapus.', 'info');
+            }
+            break;
+          }
+          case 'open-settings-modal':
+            openSettingsModal();
+            break;
+          case 'close-settings-modal':
+            closeModal('settings-modal');
+            break;
+          case 'save-settings':
+            saveSettingsFromModal();
+            break;
+          case 'add-gmail-account': {
+            const inp = document.getElementById('new-gmail-input');
+            const mail = (inp.value || '').trim().toLowerCase();
+            if (!mail || mail.indexOf('@') === -1) {
+              showToast('Masukkan alamat email Gmail yang valid.', 'error');
+              return;
+            }
+            if (appState.gmailAccounts.some(function (a) { return a.email === mail; })) {
+              showToast('Email tersebut sudah terdaftar.', 'info');
+              return;
+            }
+            appState.gmailAccounts.push({ email: mail, lastSync: 'Belum pernah', processedIds: [] });
+            inp.value = '';
+            saveState();
+            renderGmailAccountsSettings();
+            renderAll();
+            showToast('Akun ' + mail + ' ditambahkan.', 'success');
+            break;
+          }
+          case 'remove-gmail': {
+            const remMail = target.getAttribute('data-email');
+            appState.gmailAccounts = appState.gmailAccounts.filter(function (a) { return a.email !== remMail; });
+            saveState();
+            renderGmailAccountsSettings();
+            renderAll();
+            showToast('Akun ' + remMail + ' dihapus.', 'info');
+            break;
+          }
+          case 'export-json':
+            exportJSONFile();
+            break;
+          case 'export-csv':
+            exportCSVFile();
+            break;
+          case 'demo-sync':
+            runDemoSyncTwoAccounts();
+            break;
+          case 'purge-demo':
+            purgeDemoTransactions();
+            break;
+          case 'reset-all-data':
+            resetAllData();
+            break;
+          case 'dismiss-banner':
+            document.getElementById('reconcile-banner').classList.remove('show');
+            break;
+        }
+      });
+
+      // Form Submit: Add/Edit Transaction
+      document.getElementById('tx-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const editId = document.getElementById('tx-id').value;
+        const txDate = document.getElementById('tx-date').value;
+        const txType = document.getElementById('tx-type').value;
+        const txPlatform = document.getElementById('tx-platform').value.trim() || 'Manual';
+        const txCategory = document.getElementById('tx-category').value;
+        const txDesc = document.getElementById('tx-desc').value.trim();
+        const txAmount = Math.max(1, parseInt(document.getElementById('tx-amount').value, 10) || 0);
+        const txAccount = document.getElementById('tx-account').value.trim() || 'manual';
+
+        if (editId) {
+          const idx = appState.transactions.findIndex(function (t) { return t.id === editId; });
+          if (idx !== -1) {
+            appState.transactions[idx] = Object.assign({}, appState.transactions[idx], {
+              date: txDate,
+              type: txType,
+              platform: txPlatform,
+              category: txCategory,
+              desc: txDesc,
+              amountIdr: txAmount,
+              originalAmount: txAmount,
+              accountEmail: txAccount
+            });
+          }
+          showToast('Transaksi berhasil diperbarui.', 'success');
+        } else {
+          appState.transactions.unshift({
+            id: 'man-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+            date: txDate,
+            type: txType,
+            platform: txPlatform,
+            category: txCategory,
+            desc: txDesc,
+            amountIdr: txAmount,
+            originalCurrency: 'IDR',
+            originalAmount: txAmount,
+            accountEmail: txAccount
+          });
+          showToast('Transaksi baru ditambahkan.', 'success');
+        }
+
+        activeReportingPeriod = computeReportingPeriod(txDate, appState.settings.cutoffDay);
+        saveState();
+        closeModal('tx-modal');
+        renderAll();
+      });
+
+      // Import JSON File Listener
+      document.getElementById('import-json-input').addEventListener('change', function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (file) importJSONFile(file);
+        e.target.value = '';
+      });
+
+      // Live Search & Filter Listeners
+      ['filter-search', 'filter-source', 'filter-category', 'filter-type'].forEach(function (id) {
+        const el = document.getElementById(id);
+        el.addEventListener(id === 'filter-search' ? 'input' : 'change', renderAll);
+      });
+
+      // Initial Boot
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
