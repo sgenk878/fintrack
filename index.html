@@ -1429,6 +1429,7 @@
       // 1. CONSTANTS & EXACT 2027 BUDGET MATRIX DEFAULT
       // =========================================================================
       const STORAGE_KEY = 'fintrack_state_v2027';
+      const OAUTH_STORAGE_KEY = 'fintrack_oauth_tokens_v2027';
       const LEGACY_KEYS = ['fintrack_2026_zero_cdn_v2'];
       const GMAIL_SCOPE = 'https://www.googleapis.com/auth/gmail.readonly';
       const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
@@ -1504,7 +1505,8 @@
           sourceMode: 'bank_primary',
           adminTolerance: 10000,
           includeWalletInBankOnly: true,
-          skipCcPayment: true
+          skipCcPayment: true,
+          persistOAuthSession: true
         },
         budgetMatrix: {
           '2027': cloneMatrix(DEFAULT_MATRIX_2027)
@@ -1512,31 +1514,190 @@
         transactions: []
       };
 
-      // Runtime session-only OAuth tokens
+      // Runtime + persisted OAuth token sessions
       let gmailSessions = TARGET_EMAILS.map(function (email) {
-        return { email: email, connected: false, token: '', expiry: 0, lastSync: '', processedIds: [] };
+        return { email: email, connected: false, expired: false, token: '', expiresAt: 0, connectedAt: 0, lastSync: '', processedIds: [] };
       });
-      let driveSession = { connected: false, token: '', expiry: 0, fileId: '' };
+      let driveSession = { connected: false, expired: false, token: '', expiresAt: 0, connectedAt: 0, fileId: '' };
+      function saveOAuthTokens() {
+        if (!state.settings.persistOAuthSession) {
+          clearAllStoredOAuthTokens();
+          return;
+        }
+        try {
+          const payload = { gmail: {}, drive: null };
+          gmailSessions.forEach(function (s) {
+            if (s.token && s.expiresAt > Date.now()) {
+              payload.gmail[s.email] = {
+                token: s.token,
+                expiresAt: s.expiresAt,
+                connectedAt: s.connectedAt || Date.now(),
+                email: s.email,
+                scope: GMAIL_SCOPE,
+                lastSync: s.lastSync || ''
+              };
+            }
+          });
+          if (driveSession.token && driveSession.expiresAt > Date.now()) {
+            payload.drive = {
+              token: driveSession.token,
+              expiresAt: driveSession.expiresAt,
+              connectedAt: driveSession.connectedAt || Date.now(),
+              scope: DRIVE_SCOPE
+            };
+          }
+          localStorage.setItem(OAUTH_STORAGE_KEY, JSON.stringify(payload));
+        } catch (e) {
+          console.warn('saveOAuthTokens error:', e);
+        }
+      }
 
-      let ui = {
-        activeTab: 'input',
-        flow: 'OUT',
-        selectedGroup: 'expense',
-        rekapMode: 'monthly',
-        matrixSubMode: 'budget',
-        rekapYear: 2027,
-        rekapMonth: 0,
-        pendingImport: [],
-        editingPosCtx: null
-      };
+      function clearAllStoredOAuthTokens() {
+        try {
+          localStorage.removeItem(OAUTH_STORAGE_KEY);
+        } catch (e) {}
+      }
 
-      // =========================================================================
-      // 3. HELPERS & FORMATTING
-      // =========================================================================
-      function esc(str) {
-        return String(str == null ? '' : str)
-          .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      function restoreOAuthTokens() {
+        if (!state.settings.persistOAuthSession) return;
+        try {
+          const raw = localStorage.getItem(OAUTH_STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          const now = Date.now();
+          let changed = false;
+
+          if (parsed && parsed.gmail) {
+            gmailSessions.forEach(function (s) {
+              const entry = parsed.gmail[s.email];
+              if (entry && entry.lastSync) s.lastSync = entry.lastSync;
+              if (entry && entry.token && entry.expiresAt) {
+                if (now < entry.expiresAt) {
+                  s.connected = true;
+                  s.expired = false;
+                  s.token = entry.token;
+                  s.expiresAt = entry.expiresAt;
+                  s.connectedAt = entry.connectedAt || now;
+                } else {
+                  s.connected = false;
+                  s.expired = true;
+                  s.token = '';
+                  changed = true;
+                }
+              }
+            });
+          }
+
+          if (parsed && parsed.drive && parsed.drive.token && parsed.drive.expiresAt) {
+            if (now < parsed.drive.expiresAt) {
+              driveSession.connected = true;
+              driveSession.expired = false;
+              driveSession.token = parsed.drive.token;
+              driveSession.expiresAt = parsed.drive.expiresAt;
+              driveSession.connectedAt = parsed.drive.connectedAt || now;
+            } else {
+              driveSession.connected = false;
+              driveSession.expired = true;
+              driveSession.token = '';
+              changed = true;
+            }
+          }
+
+          if (changed) saveOAuthTokens();
+        } catch (e) {
+          console.warn('restoreOAuthTokens error:', e);
+        }
+      }
+
+      function formatRemainingTime(expiresAt) {
+        const diffMs = expiresAt - Date.now();
+        if (diffMs <= 0) return { text: 'Sesi habis — perlu perbarui', status: 'expired' };
+        const mins = Math.ceil(diffMs / 60000);
+        const until = new Date(expiresAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+        if (mins <= 10) return { text: 'Segera habis • sisa ' + mins + ' mnt (s.d. ' + until + ')', status: 'expiring' };
+        return { text: 'Aktif • sisa ' + mins + ' mnt (s.d. ' + until + ')', status: 'active' };
+      }
+
+      function checkOAuthExpiry() {
+        const now = Date.now();
+        let changed = false;
+        gmailSessions.forEach(function (s) {
+          if (s.connected && s.expiresAt > 0 && now >= s.expiresAt) {
+            s.connected = false;
+            s.expired = true;
+            s.token = '';
+            changed = true;
+          }
+        });
+        if (driveSession.connected && driveSession.expiresAt > 0 && now >= driveSession.expiresAt) {
+          driveSession.connected = false;
+          driveSession.expired = true;
+          driveSession.token = '';
+          changed = true;
+        }
+        if (changed) saveOAuthTokens();
+        renderGmailGrid();
+        renderDriveStatusUI();
+      }
+
+      function renderDriveStatusUI() {
+        const el = document.getElementById('drive-status-text');
+        if (!el) return;
+        if (driveSession.connected && driveSession.expiresAt > Date.now()) {
+          const info = formatRemainingTime(driveSession.expiresAt);
+          el.textContent = info.text;
+          el.className = 'badge ' + (info.status === 'expiring' ? 'badge-amber' : 'badge-emerald');
+        } else if (driveSession.expired) {
+          el.textContent = 'Sesi Habis — ketuk Hubungkan Drive';
+          el.className = 'badge badge-rose';
+        } else {
+          el.textContent = 'Belum Terhubung ke Drive';
+          el.className = 'badge badge-slate';
+        }
+      }
+
+      function connectGmail(email, isSilentRefresh) {
+        const cid = (state.settings.clientId || '').trim();
+        if (!cid) { openModal('settings-modal'); toast('Isi Google OAuth Client ID di Pengaturan dulu.', 'info'); return; }
+        if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) { toast('Google Login sedang dimuat, coba lagi sebentar.', 'info'); return; }
+
+        const client = window.google.accounts.oauth2.initTokenClient({
+          client_id: cid,
+          scope: GMAIL_SCOPE,
+          hint: email,
+          callback: async function (resp) {
+            if (resp.error) {
+              toast('Otorisasi gagal: ' + resp.error, 'error');
+              return;
+            }
+            const sess = gmailSessions.find(function (s) { return s.email === email; });
+            if (sess) {
+              const ttlSec = resp.expires_in ? Number(resp.expires_in) : 3600;
+              sess.connected = true;
+              sess.expired = false;
+              sess.token = resp.access_token;
+              sess.connectedAt = Date.now();
+              sess.expiresAt = Date.now() + Math.max(60, ttlSec - 60) * 1000;
+            }
+            saveOAuthTokens();
+            renderGmailGrid();
+            toast('Akun ' + email + ' terhubung!', '');
+            await syncGmailAccount(email);
+          }
+        });
+        client.requestAccessToken({ prompt: isSilentRefresh ? '' : 'consent', login_hint: email });
+      }
+
+      function disconnectGmail(email) {
+        const sess = gmailSessions.find(function (s) { return s.email === email; });
+        if (!sess) return;
+        sess.connected = false;
+        sess.expired = false;
+        sess.token = '';
+        sess.expiresAt = 0;
+        saveOAuthTokens();
+        renderGmailGrid();
+        toast('Sesi ' + email + ' diputuskan (transaksi tetap aman).', 'info');
       }
 
       function fmtRp(val) {
@@ -2051,6 +2212,16 @@
           const listRes = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=25&q=' + encodeURIComponent(q), {
             headers: { Authorization: 'Bearer ' + sess.token }
           });
+          if (listRes.status === 401) {
+            sess.connected = false;
+            sess.expired = true;
+            sess.token = '';
+            sess.expiresAt = 0;
+            saveOAuthTokens();
+            renderGmailGrid();
+            toast('Sesi ' + email + ' telah habis (401). Ketuk "Perbarui Sesi".', 'error');
+            return 0;
+          }
           if (!listRes.ok) throw new Error('HTTP ' + listRes.status);
           const listData = await listRes.json();
           const msgs = Array.isArray(listData.messages) ? listData.messages : [];
@@ -2117,12 +2288,38 @@
           }
 
           sess.lastSync = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
+          saveOAuthTokens();
           saveState();
           renderAll();
           toast(email + ': ' + added + ' mutasi baru ditarik.', '');
         } catch (e) {
           toast('Gagal sync ' + email + ': ' + e.message, 'error');
         }
+        return added;
+      }
+
+      function connectDrive() {
+        const cid = (state.settings.clientId || '').trim();
+        if (!cid) { openModal('settings-modal'); toast('Isi Google OAuth Client ID dulu di Pengaturan.', 'info'); return; }
+        if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) { toast('Google Login belum siap.', 'info'); return; }
+        const client = window.google.accounts.oauth2.initTokenClient({
+          client_id: cid,
+          scope: DRIVE_SCOPE,
+          callback: function (resp) {
+            if (resp.error) { toast('Drive gagal: ' + resp.error, 'error'); return; }
+            const ttlSec = resp.expires_in ? Number(resp.expires_in) : 3600;
+            driveSession.connected = true;
+            driveSession.expired = false;
+            driveSession.token = resp.access_token;
+            driveSession.connectedAt = Date.now();
+            driveSession.expiresAt = Date.now() + Math.max(60, ttlSec - 60) * 1000;
+            saveOAuthTokens();
+            renderDriveStatusUI();
+            toast('Google Drive terhubung!', '');
+          }
+        });
+        client.requestAccessToken({ prompt: driveSession.expired ? '' : 'consent' });
+      }
         return added;
       }
 
@@ -2206,18 +2403,33 @@
         const el = document.getElementById('gmail-grid');
         if (!el) return;
         el.innerHTML = gmailSessions.map(function (s) {
-          const badge = s.connected
-            ? '<span class="badge badge-emerald">Terhubung</span>'
-            : '<span class="badge badge-slate">Belum Terhubung</span>';
-          const btn = s.connected
-            ? '<button type="button" class="btn btn-emerald btn-sm" data-action="sync-one-gmail" data-email="' + esc(s.email) + '">Sync Akun</button>'
-            : '<button type="button" class="btn btn-dark btn-sm" data-action="connect-gmail" data-email="' + esc(s.email) + '">Hubungkan</button>';
+          let badge = '<span class="badge badge-slate">Belum Terhubung</span>';
+          let timerHtml = '<span style="font-size:11px;color:var(--text-muted);">' + (s.lastSync ? ('Sync: ' + esc(s.lastSync)) : 'Belum pernah sync') + '</span>';
+          let actionBtns = '<button type="button" class="btn btn-dark btn-sm" data-action="connect-gmail" data-email="' + esc(s.email) + '">Hubungkan</button>';
+
+          if (s.connected && s.expiresAt > Date.now()) {
+            const info = formatRemainingTime(s.expiresAt);
+            badge = '<span class="badge ' + (info.status === 'expiring' ? 'badge-amber' : 'badge-emerald') + '">' + (info.status === 'expiring' ? 'Segera Habis' : 'Terhubung') + '</span>';
+            timerHtml = '<span style="font-size:11px;font-weight:700;color:' + (info.status === 'expiring' ? 'var(--amber-700)' : 'var(--emerald-700)') + ';">' + esc(info.text) + '</span>';
+            actionBtns =
+              '<button type="button" class="btn btn-emerald btn-sm" data-action="sync-one-gmail" data-email="' + esc(s.email) + '">Sync</button>' +
+              (info.status === 'expiring' ? '<button type="button" class="btn btn-amber btn-sm" data-action="refresh-gmail" data-email="' + esc(s.email) + '">Perbarui</button>' : '') +
+              '<button type="button" class="btn btn-danger btn-sm" data-action="disconnect-gmail" data-email="' + esc(s.email) + '">Putuskan</button>';
+          } else if (s.expired) {
+            badge = '<span class="badge badge-rose">Sesi Habis</span>';
+            timerHtml = '<span style="font-size:11px;font-weight:700;color:var(--rose-600);">Sesi habis — ketuk Perbarui Sesi</span>';
+            actionBtns =
+              '<button type="button" class="btn btn-amber btn-sm" data-action="refresh-gmail" data-email="' + esc(s.email) + '">Perbarui Sesi</button>' +
+              '<button type="button" class="btn btn-light btn-sm" data-action="disconnect-gmail" data-email="' + esc(s.email) + '">Putuskan</button>';
+          }
+
           return '<div class="gmail-item">' +
             '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
               '<span class="gmail-email">' + esc(s.email) + '</span>' + badge +
             '</div>' +
-            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
-              '<span style="font-size:11.5px;color:var(--text-muted);">' + (s.lastSync ? ('Sync: ' + esc(s.lastSync)) : 'Belum pernah sync') + '</span>' + btn +
+            '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">' +
+              timerHtml +
+              '<div style="display:flex;flex-wrap:wrap;gap:6px;">' + actionBtns + '</div>' +
             '</div>' +
           '</div>';
         }).join('');
@@ -2847,9 +3059,9 @@
             document.getElementById('f-source').value = 'ALL';
             document.getElementById('f-scope').value = 'cycle';
             renderTxList();
-          }
-          else if (act === 'cleanup-duplicates') cleanupDuplicates();
-          else if (act === 'connect-gmail') connectGmail(el.getAttribute('data-email'));
+          else if (act === 'connect-gmail') connectGmail(el.getAttribute('data-email'), false);
+          else if (act === 'refresh-gmail') connectGmail(el.getAttribute('data-email'), true);
+          else if (act === 'disconnect-gmail') disconnectGmail(el.getAttribute('data-email'));
           else if (act === 'sync-one-gmail') syncGmailAccount(el.getAttribute('data-email'));
           else if (act === 'sync-all-gmail') {
             const conn = gmailSessions.filter(function (s) { return s.connected; });
@@ -3007,6 +3219,7 @@
       // =========================================================================
       try {
         loadState();
+        restoreOAuthTokens();
         document.getElementById('in-date').value = getTodayISO();
         const curr = getCyclePeriod(getTodayISO());
         ui.rekapYear = curr.year;
@@ -3014,7 +3227,12 @@
         populatePosDropdown();
         bindEvents();
         renderAll();
+        renderDriveStatusUI();
         loadGsiScript();
+        setInterval(checkOAuthExpiry, 30000);
+        document.addEventListener('visibilitychange', function () {
+          if (!document.hidden) checkOAuthExpiry();
+        });
       } catch (err) {
         console.error('FinTrack init error:', err);
       }
