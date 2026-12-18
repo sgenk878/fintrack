@@ -2,3239 +2,662 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#059669" />
-  <title>FinTrack 2027 — Catatan Keuangan, Budget Matrix, Gmail &amp; BCA Importer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>FinTrack 2027</title>
   <style>
     :root {
-      --bg-page: #f8fafc;
-      --bg-surface: #ffffff;
-      --bg-subtle: #f1f5f9;
-      --border: #e2e8f0;
-      --border-strong: #cbd5e1;
-      --text-main: #0f172a;
-      --text-sub: #334155;
-      --text-muted: #64748b;
-
-      --emerald-50: #ecfdf5;
-      --emerald-100: #d1fae5;
-      --emerald-500: #10b981;
-      --emerald-600: #059669;
-      --emerald-700: #047857;
-
-      --indigo-50: #eef2ff;
-      --indigo-100: #e0e7ff;
-      --indigo-600: #4f46e5;
-      --indigo-700: #4338ca;
-
-      --amber-50: #fffbeb;
-      --amber-100: #fef3c7;
-      --amber-600: #d97706;
-      --amber-700: #b45309;
-
-      --rose-50: #fff1f2;
-      --rose-100: #ffe4e6;
-      --rose-600: #e11d48;
-      --rose-700: #be123c;
-
-      --teal-50: #f0fdfa;
-      --teal-100: #ccfbf1;
-      --teal-600: #0d9488;
-      --teal-700: #0f766e;
-
-      --slate-900: #0f172a;
-      --radius-sm: 10px;
-      --radius-md: 14px;
-      --radius-lg: 18px;
-      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.08);
-      --shadow-lg: 0 18px 40px rgba(15, 23, 42, 0.2);
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --accent: #0f766e;
+      --accent-dark: #115e59;
+      --danger: #dc2626;
+      --warn: #d97706;
+      --ok: #16a34a;
+      --radius: 14px;
     }
-
-    *, *::before, *::after {
-      box-sizing: border-box;
-    }
-
-    html, body {
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
       margin: 0;
-      padding: 0;
-      background-color: var(--bg-page);
-      color: var(--text-main);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      line-height: 1.45;
-      -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding-bottom: 84px;
     }
-
-    /* Sticky Top Header */
-    .app-header {
+    header {
+      background: var(--ink);
+      color: #fff;
+      padding: 16px 16px 14px;
       position: sticky;
       top: 0;
-      z-index: 40;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-      padding-top: env(safe-area-inset-top);
+      z-index: 20;
     }
-
-    .container {
-      width: 100%;
-      max-width: 1240px;
+    .hdr-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 760px;
       margin: 0 auto;
-      padding: 0 14px;
     }
-
-    .header-inner {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 0;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .brand-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #059669, #0d9488);
+    .brand { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+    .sub { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+    .hdr-btn {
+      background: var(--accent);
       color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      box-shadow: 0 4px 10px rgba(5, 150, 105, 0.25);
-    }
-
-    .brand-title {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 800;
-      letter-spacing: -0.01em;
-      color: var(--text-main);
-      line-height: 1.2;
-    }
-
-    .brand-cycle {
-      margin: 2px 0 0;
-      font-size: 11.5px;
-      font-weight: 600;
-      color: var(--emerald-700);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    /* Desktop Tabs in Header */
-    .desktop-tabs {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--bg-subtle);
-      padding: 4px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-    }
-
-    .tab-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      min-height: 38px;
-      padding: 6px 14px;
-      border-radius: 9px;
       border: none;
-      background: transparent;
-      color: var(--text-sub);
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background-color 0.15s, color 0.15s, box-shadow 0.15s;
-    }
-
-    .tab-btn.active {
-      background: #ffffff;
-      color: var(--emerald-700);
-      box-shadow: var(--shadow-sm);
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    /* Buttons (min-height 44px on primary/mobile interactive targets) */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      min-height: 44px;
-      padding: 8px 14px;
-      border-radius: 12px;
-      border: 1px solid transparent;
-      font-size: 13px;
-      font-weight: 700;
-      font-family: inherit;
-      cursor: pointer;
-      user-select: none;
-      -webkit-tap-highlight-color: transparent;
-      transition: transform 0.08s ease, background-color 0.15s ease, opacity 0.15s ease;
-    }
-
-    .btn:active {
-      transform: scale(0.98);
-    }
-
-    .btn:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    .btn-sm {
-      min-height: 38px;
-      padding: 6px 11px;
+      border-radius: 999px;
+      padding: 8px 12px;
       font-size: 12px;
-      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
     }
-
-    .btn-emerald {
-      background: var(--emerald-600);
-      color: #fff;
-      box-shadow: 0 2px 6px rgba(5, 150, 105, 0.24);
+    .hdr-btn:disabled { opacity: 0.6; }
+    main {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 14px;
     }
-
-    .btn-emerald:hover { background: var(--emerald-700); }
-
-    .btn-dark {
-      background: var(--slate-900);
-      color: #fff;
-    }
-
-    .btn-dark:hover { background: #1e293b; }
-
-    .btn-light {
-      background: #fff;
-      color: var(--text-main);
-      border-color: var(--border-strong);
-    }
-
-    .btn-light:hover { background: var(--bg-subtle); }
-
-    .btn-indigo {
-      background: var(--indigo-50);
-      color: var(--indigo-700);
-      border-color: var(--indigo-100);
-    }
-
-    .btn-indigo:hover { background: var(--indigo-100); }
-
-    .btn-amber {
-      background: var(--amber-50);
-      color: var(--amber-700);
-      border-color: var(--amber-100);
-    }
-
-    .btn-danger {
-      background: var(--rose-50);
-      color: var(--rose-700);
-      border-color: var(--rose-100);
-    }
-
-    .btn-danger:hover { background: var(--rose-100); }
-
-    .btn-teal {
-      background: var(--teal-600);
-      color: #fff;
-    }
-
-    /* Main Content */
-    .main-wrap {
-      padding: 16px 0 calc(28px + env(safe-area-inset-bottom));
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .tab-panel {
-      display: none;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .tab-panel.active {
-      display: flex;
-    }
-
     .card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-sm);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
     }
-
-    .card-pad {
-      padding: 16px;
-    }
-
-    .card-head {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
       gap: 10px;
       margin-bottom: 12px;
     }
-
-    .card-title {
-      margin: 0;
-      font-size: 15.5px;
-      font-weight: 800;
-      color: var(--text-main);
-    }
-
-    .card-sub {
-      margin: 2px 0 0;
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    /* Form Controls */
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .field label {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-sub);
-    }
-
-    .control {
-      width: 100%;
-      min-height: 44px;
-      padding: 9px 12px;
-      border-radius: 11px;
-      border: 1px solid var(--border-strong);
-      background: #fff;
-      color: var(--text-main);
-      font-size: 15px;
-      font-family: inherit;
-    }
-
-    .control:focus {
-      outline: none;
-      border-color: var(--emerald-600);
-      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14);
-    }
-
-    textarea.control {
-      min-height: 96px;
-      resize: vertical;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-    }
-
-    .grid-4 {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 12px;
-    }
-
-    /* Badges & Pills */
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 800;
-      white-space: nowrap;
-    }
-
-    .badge-emerald { background: var(--emerald-100); color: var(--emerald-700); }
-    .badge-indigo { background: var(--indigo-100); color: var(--indigo-700); }
-    .badge-amber { background: var(--amber-100); color: var(--amber-700); }
-    .badge-rose { background: var(--rose-100); color: var(--rose-700); }
-    .badge-teal { background: var(--teal-100); color: var(--teal-700); }
-    .badge-slate { background: var(--bg-subtle); color: var(--text-sub); border: 1px solid var(--border); }
-
-    /* Gmail Sync Mini Grid */
-    .gmail-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-
-    .gmail-item {
-      border: 1px solid var(--border);
-      background: var(--bg-page);
-      border-radius: 12px;
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
       padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
     }
-
-    .gmail-email {
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--text-main);
-      word-break: break-all;
-    }
-
-    /* Quick Date Chips & Group Chips */
-    .chip-row {
+    .kpi .label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi .val { font-size: 17px; font-weight: 700; margin-top: 4px; word-break: break-word; }
+    .kpi .val.ok { color: var(--ok); }
+    .kpi .val.danger { color: var(--danger); }
+    .section-title { font-size: 14px; font-weight: 700; margin: 0 0 10px; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .chip-bar {
       display: flex;
-      flex-wrap: wrap;
       gap: 6px;
-      margin-top: 4px;
-    }
-
-    .chip-btn {
-      min-height: 36px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--border-strong);
-      background: #fff;
-      color: var(--text-sub);
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .chip-btn.active-expense {
-      background: var(--amber-600);
-      border-color: var(--amber-600);
-      color: #fff;
-    }
-
-    .chip-btn.active-saving {
-      background: var(--emerald-600);
-      border-color: var(--emerald-600);
-      color: #fff;
-    }
-
-    .chip-btn.active-hutang {
-      background: var(--indigo-600);
-      border-color: var(--indigo-600);
-      color: #fff;
-    }
-
-    .chip-btn.active-income {
-      background: var(--teal-600);
-      border-color: var(--teal-600);
-      color: #fff;
-    }
-
-    /* Flow Toggle */
-    .seg-toggle {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      background: var(--bg-subtle);
-      padding: 4px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      gap: 4px;
-    }
-
-    .seg-btn {
-      min-height: 40px;
-      border: none;
-      border-radius: 9px;
-      background: transparent;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--text-sub);
-      cursor: pointer;
-    }
-
-    .seg-btn.active {
-      background: #fff;
-      color: var(--text-main);
-      box-shadow: var(--shadow-sm);
-    }
-
-    .pos-info-strip {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      background: var(--bg-page);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-    }
-
-    .pos-info-item span {
-      display: block;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-muted);
-    }
-
-    .pos-info-item strong {
-      font-size: 13.5px;
-      font-weight: 800;
-    }
-
-    /* Collapsible Import Panel */
-    .collapse-body {
-      display: none;
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .collapse-body.open {
-      display: flex;
-    }
-
-    /* KPI Cards */
-    .kpi-card {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 14px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .kpi-label {
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-      color: var(--text-muted);
-      margin: 0 0 4px;
-    }
-
-    .kpi-val {
-      margin: 0;
-      font-size: 18px;
-      font-weight: 800;
-      letter-spacing: -0.01em;
-    }
-
-    .kpi-sub {
-      margin: 4px 0 0;
-      font-size: 11.5px;
-      color: var(--text-sub);
-    }
-
-    /* Tables */
-    .table-wrap {
-      width: 100%;
       overflow-x: auto;
-      border: 1px solid var(--border);
-      border-radius: 12px;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
     }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-      text-align: left;
-    }
-
-    th {
-      background: var(--bg-subtle);
-      color: var(--text-sub);
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-      padding: 10px 11px;
-      border-bottom: 1px solid var(--border);
+    .chip-bar::-webkit-scrollbar { display: none; }
+    .chip {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
       white-space: nowrap;
-    }
-
-    td {
-      padding: 10px 11px;
-      border-bottom: 1px solid var(--border);
-      vertical-align: middle;
-    }
-
-    tr:last-child td { border-bottom: none; }
-
-    .sticky-col {
-      position: sticky;
-      left: 0;
-      z-index: 2;
-      background: #ffffff;
-      border-right: 1px solid var(--border);
-      min-width: 170px;
-      font-weight: 700;
-    }
-
-    th.sticky-col {
-      background: var(--bg-subtle);
-      z-index: 3;
-    }
-
-    .matrix-cell {
-      text-align: right;
-      white-space: nowrap;
-      font-variant-numeric: tabular-nums;
       cursor: pointer;
     }
-
-    .matrix-cell:hover {
-      background: var(--emerald-50);
-    }
-
-    .row-group-head td {
-      font-weight: 800;
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-    }
-
-    .row-total td {
-      background: #fff7ed;
-      font-weight: 800;
-      border-top: 2px solid #fed7aa;
-    }
-
-    .row-income td {
-      background: var(--teal-50);
-      font-weight: 800;
-    }
-
-    .row-balance td {
-      background: var(--bg-subtle);
-      font-weight: 800;
-      border-top: 2px solid var(--border-strong);
-    }
-
-    .num-neg { color: var(--rose-600); font-weight: 800; }
-    .num-pos { color: var(--emerald-700); font-weight: 800; }
-
-    /* Progress Bar */
-    .prog-track {
-      width: 100%;
+    .chip.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .budget-item { margin-bottom: 12px; }
+    .budget-item:last-child { margin-bottom: 0; }
+    .budget-meta { font-size: 13px; display: flex; justify-content: space-between; gap: 8px; }
+    .budget-meta .name { font-weight: 600; }
+    .budget-sub { font-size: 11px; color: var(--muted); margin-top: 2px; display: flex; justify-content: space-between; }
+    .bar {
       height: 7px;
-      background: var(--bg-subtle);
+      background: #e2e8f0;
       border-radius: 999px;
       overflow: hidden;
-      margin-top: 4px;
+      margin-top: 5px;
     }
-
-    .prog-fill {
-      height: 100%;
-      border-radius: 999px;
-    }
-
-    /* Mobile Tx List */
-    .tx-mobile-list {
-      display: none;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .tx-card {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      background: #fff;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-
-    /* Rekap Mode Bar */
-    .mode-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .mode-pill {
-      min-height: 40px;
-      padding: 7px 13px;
+    .bar > div { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.25s; }
+    .bar > div.over { background: var(--danger); }
+    .bar > div.warn { background: var(--warn); }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin: 10px 0 4px; }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
       border-radius: 10px;
-      border: 1px solid var(--border-strong);
+      font-size: 14px;
       background: #fff;
-      color: var(--text-sub);
-      font-size: 12.5px;
+      color: var(--ink);
+    }
+    .btn {
+      width: 100%;
+      margin-top: 14px;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 14px;
       font-weight: 700;
       cursor: pointer;
     }
-
-    .mode-pill.active {
-      background: var(--slate-900);
-      border-color: var(--slate-900);
-      color: #fff;
-    }
-
-    /* Charts */
-    .charts-grid {
-      display: grid;
-      grid-template-columns: 360px 1fr;
-      gap: 14px;
-    }
-
-    .donut-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-    }
-
-    /* AI Box */
-    .ai-box {
-      background: linear-gradient(135deg, #0f172a, #1e293b);
-      color: #f8fafc;
-      border-radius: var(--radius-lg);
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .ai-output {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 12px;
-      padding: 12px;
-      font-size: 13px;
-      line-height: 1.55;
-      white-space: pre-wrap;
-    }
-
-    /* Modals */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 70;
-      background: rgba(15, 23, 42, 0.6);
-      backdrop-filter: blur(4px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-      overflow-y: auto;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-box {
-      width: 100%;
-      max-width: 560px;
-      max-height: 90vh;
-      overflow-y: auto;
-      background: #fff;
-      border-radius: 18px;
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow-lg);
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .modal-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .modal-head h3 {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 800;
-    }
-
-    .setting-section {
-      background: var(--bg-page);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .checkbox-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 13px;
+    .btn:active { background: var(--accent-dark); }
+    .btn.secondary { background: #334155; }
+    .btn-sm {
+      background: #fee2e2;
+      color: var(--danger);
+      border: none;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 11px;
       font-weight: 600;
       cursor: pointer;
     }
-
-    .checkbox-row input {
-      width: 18px;
-      height: 18px;
-      accent-color: var(--emerald-600);
+    .tx-item {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
     }
-
-    /* Fixed Mobile Bottom Nav */
-    .mobile-bottom-nav {
+    .tx-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .tx-title { font-size: 14px; font-weight: 600; }
+    .tx-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .tx-amt { font-size: 14px; font-weight: 700; white-space: nowrap; text-align: right; }
+    .badge {
+      display: inline-block;
+      background: #e0f2fe;
+      color: #0369a1;
+      border-radius: 6px;
+      padding: 1px 6px;
+      font-size: 10px;
+      font-weight: 700;
+      margin-right: 4px;
+    }
+    .badge.est { background: #fef3c7; color: #b45309; }
+    .status {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      margin-bottom: 12px;
       display: none;
+    }
+    .status.show { display: block; }
+    .status.ok { background: #dcfce7; color: #166534; }
+    .status.err { background: #fee2e2; color: #991b1b; }
+    .status.info { background: #e0f2fe; color: #075985; }
+    nav {
       position: fixed;
+      bottom: 0;
       left: 0;
       right: 0;
-      bottom: 0;
-      z-index: 50;
-      background: rgba(255, 255, 255, 0.98);
-      backdrop-filter: blur(10px);
-      border-top: 1px solid var(--border);
-      padding: 6px 12px calc(6px + env(safe-area-inset-bottom));
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
+      background: #fff;
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      z-index: 30;
     }
-
-    .bottom-nav-btn {
-      min-height: 50px;
+    nav button {
+      background: none;
       border: none;
-      border-radius: 12px;
-      background: transparent;
-      color: var(--text-muted);
-      font-size: 12px;
-      font-weight: 800;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      position: relative;
+      padding: 10px 4px 12px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
       cursor: pointer;
     }
-
-    .bottom-nav-btn.active {
-      background: var(--emerald-50);
-      color: var(--emerald-700);
-    }
-
-    .nav-badge {
-      position: absolute;
-      top: 4px;
-      right: 22%;
-      min-width: 18px;
-      height: 18px;
-      padding: 0 5px;
-      border-radius: 999px;
-      background: var(--emerald-600);
-      color: #fff;
-      font-size: 10px;
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    /* Toast */
-    .toast-wrap {
-      position: fixed;
-      top: calc(14px + env(safe-area-inset-top));
-      right: 14px;
-      left: 14px;
-      z-index: 90;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 8px;
-      pointer-events: none;
-    }
-
-    .toast {
-      pointer-events: auto;
-      max-width: 420px;
-      width: 100%;
-      background: var(--slate-900);
-      color: #fff;
-      padding: 11px 14px;
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 600;
-      box-shadow: var(--shadow-lg);
-      border-left: 4px solid var(--emerald-500);
-    }
-
-    .toast.error { border-left-color: var(--rose-600); }
-    .toast.info { border-left-color: #38bdf8; }
-
-    /* Responsive Breakpoints */
-    @media (max-width: 980px) {
-      .grid-4 { grid-template-columns: repeat(2, 1fr); }
-      .charts-grid { grid-template-columns: 1fr; }
-    }
-
-    @media (max-width: 768px) {
-      .desktop-tabs { display: none; }
-      .mobile-bottom-nav { display: grid; }
-      .main-wrap { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
-      .control { font-size: 16px; }
-      .grid-2, .grid-3, .gmail-grid { grid-template-columns: 1fr; }
-      .tx-desktop-wrap { display: none; }
-      .tx-mobile-list { display: flex; }
-      .header-actions .btn span { display: none; }
-      .header-actions .btn { padding: 8px 10px; }
-      .sticky-col { min-width: 136px; font-size: 12px; }
-    }
+    nav button.active { color: var(--accent); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .empty { font-size: 13px; color: var(--muted); text-align: center; padding: 18px 8px; }
   </style>
 </head>
 <body>
-
-  <!-- TOP HEADER -->
-  <header class="app-header">
-    <div class="container">
-      <div class="header-inner">
-        <div class="brand">
-          <div class="brand-icon" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/>
-              <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>
-            </svg>
-          </div>
-          <div style="min-width:0;">
-            <h1 class="brand-title">FinTrack 2027</h1>
-            <p class="brand-cycle" id="header-cycle-label">Siklus Aktif...</p>
-          </div>
-        </div>
-
-        <nav class="desktop-tabs" aria-label="Navigasi Utama">
-          <button type="button" class="tab-btn active" data-action="switch-tab" data-tab="input">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            Input &amp; Mutasi
-          </button>
-          <button type="button" class="tab-btn" data-action="switch-tab" data-tab="rekap">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
-            Rekap 2027
-          </button>
-        </nav>
-
-        <div class="header-actions">
-          <button type="button" class="btn btn-light btn-sm" data-action="open-drive-modal" title="Google Drive Sync">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
-            <span>Drive Sync</span>
-          </button>
-          <button type="button" class="btn btn-dark btn-sm" data-action="open-settings-modal" title="Pengaturan">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-            <span>Pengaturan</span>
-          </button>
-        </div>
+  <header>
+    <div class="hdr-row">
+      <div>
+        <div class="brand">FinTrack 2027</div>
+        <div class="sub" id="cycleInfo">Siklus tanggal 30 · Belum terhubung</div>
       </div>
+      <button class="hdr-btn" id="syncBtn" onclick="syncGmail()">Sync Gmail</button>
     </div>
   </header>
 
-  <!-- MAIN CONTENT -->
-  <main class="container main-wrap">
+  <main>
+    <div class="status" id="statusBox"></div>
 
-    <!-- ==================== TAB 1: INPUT & MUTASI ==================== -->
-    <section id="tab-input" class="tab-panel active">
-
-      <!-- 1. Multi-Account Gmail Sync Panel -->
-      <div class="card card-pad">
-        <div class="card-head">
-          <div>
-            <h2 class="card-title">Sinkronisasi Gmail Multi-Akun &amp; Anti-Dobel</h2>
-            <p class="card-sub" id="active-source-badge">Mode Sumber: Bank Utama + E-Commerce Pelengkap</p>
-          </div>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <button type="button" class="btn btn-emerald btn-sm" id="btn-sync-all" data-action="sync-all-gmail">Sync Semua Akun</button>
-            <button type="button" class="btn btn-indigo btn-sm" data-action="cleanup-duplicates">Rapikan Dobel</button>
-            <button type="button" class="btn btn-light btn-sm" data-action="open-settings-modal">Atur Koneksi</button>
-          </div>
+    <!-- TAB: RINGKASAN -->
+    <section class="tab-panel active" id="tab-home">
+      <div class="chip-bar" id="monthChips"></div>
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="label" id="kpiBudgetLabel">Anggaran 2027</div>
+          <div class="val" id="kpiBudget">Rp0</div>
         </div>
-        <div id="gmail-grid" class="gmail-grid"></div>
+        <div class="kpi">
+          <div class="label" id="kpiRealLabel">Realisasi 2027</div>
+          <div class="val" id="kpiReal">Rp0</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Sisa Anggaran</div>
+          <div class="val ok" id="kpiLeft">Rp0</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Gesekan CC Terlacak</div>
+          <div class="val" id="kpiCc">Rp0</div>
+        </div>
       </div>
+      <div class="card">
+        <h2 class="section-title" id="budgetTitle">Anggaran vs Realisasi</h2>
+        <div id="budgetList"><div class="empty">Masukkan URL Web App & API Token di tab Atur.</div></div>
+      </div>
+    </section>
 
-      <!-- 2. Daily Transaction Input Form -->
-      <div class="card card-pad">
-        <div class="card-head">
-          <div>
-            <h2 class="card-title">Input Transaksi Harian</h2>
-            <p class="card-sub" id="form-cycle-note">Otomatis masuk ke siklus gajian dinamis</p>
-          </div>
-          <button type="button" class="btn btn-amber btn-sm" data-action="goto-2027-plan">Lihat Rencana 2027</button>
-        </div>
+    <!-- TAB: CATAT -->
+    <section class="tab-panel" id="tab-add">
+      <div class="card">
+        <h2 class="section-title">Catat Pengeluaran Baru</h2>
+        <form onsubmit="submitExpense(event)">
+          <label for="fDate">Tanggal Transaksi</label>
+          <input type="date" id="fDate" required onchange="previewCycle()" />
+          <div class="tx-meta" id="cyclePreview"></div>
 
-        <form id="tx-form" style="display:flex;flex-direction:column;gap:12px;">
-          <div class="grid-2">
-            <div class="field">
-              <label for="in-date">Tanggal Transaksi</label>
-              <input type="date" id="in-date" class="control" required />
-              <div class="chip-row">
-                <button type="button" class="chip-btn" data-action="quick-date" data-offset="0">Hari Ini</button>
-                <button type="button" class="chip-btn" data-action="quick-date" data-offset="-1">Kemarin</button>
-                <button type="button" class="chip-btn" data-action="quick-date" data-offset="-2">2 Hari Lalu</button>
-              </div>
-            </div>
+          <label for="fPeriode">Periode (Siklus tgl 30)</label>
+          <select id="fPeriode"></select>
 
-            <div class="field">
-              <label>Arus Kas</label>
-              <div class="seg-toggle">
-                <button type="button" class="seg-btn active" id="flow-out-btn" data-action="set-flow" data-flow="OUT">Pengeluaran / Alokasi</button>
-                <button type="button" class="seg-btn" id="flow-in-btn" data-action="set-flow" data-flow="IN">Pemasukan</button>
-              </div>
-            </div>
-          </div>
+          <label for="fKategori">Kategori</label>
+          <select id="fKategori" required></select>
 
-          <div class="field">
-            <label>Kelompok Pos</label>
-            <div class="chip-row" id="group-chips">
-              <button type="button" class="chip-btn active-expense" data-action="select-group" data-group="expense">Expense</button>
-              <button type="button" class="chip-btn" data-action="select-group" data-group="saving">Saving</button>
-              <button type="button" class="chip-btn" data-action="select-group" data-group="hutang">Hutang</button>
-              <button type="button" class="chip-btn" data-action="select-group" data-group="income">Income</button>
-            </div>
-          </div>
+          <label for="fDesc">Deskripsi</label>
+          <input type="text" id="fDesc" placeholder="Contoh: Belanja Yogya Slawi" required />
 
-          <div class="grid-2">
-            <div class="field">
-              <label for="in-pos">Pos Alokasi (Budget 2027)</label>
-              <select id="in-pos" class="control" required></select>
-            </div>
-            <div class="field">
-              <label for="in-amount">Nominal (Rp)</label>
-              <input type="text" id="in-amount" inputmode="numeric" class="control" placeholder="0" required />
-            </div>
-          </div>
+          <label for="fNominal">Nominal (Rp)</label>
+          <input type="number" id="fNominal" min="1" step="1" placeholder="150000" required />
 
-          <div class="pos-info-strip">
-            <div class="pos-info-item">
-              <span>Budget Siklus</span>
-              <strong id="pos-info-budget">Rp 0</strong>
-            </div>
-            <div class="pos-info-item">
-              <span>Terpakai</span>
-              <strong id="pos-info-used" style="color:var(--rose-600);">Rp 0</strong>
-            </div>
-            <div class="pos-info-item">
-              <span>Sisa Alokasi</span>
-              <strong id="pos-info-rem" style="color:var(--emerald-700);">Rp 0</strong>
-            </div>
-          </div>
-
-          <div class="grid-2">
-            <div class="field">
-              <label for="in-desc">Deskripsi Transaksi</label>
-              <input type="text" id="in-desc" class="control" placeholder="Contoh: Bayar PDAM, belanja bulanan, bensin..." required />
-            </div>
-            <div class="field">
-              <label for="in-source">Sumber / Metode</label>
-              <select id="in-source" class="control">
-                <option value="Manual">Manual / Tunai</option>
-                <option value="BCA">BCA</option>
-                <option value="BNI">BNI</option>
-                <option value="BRI">BRI</option>
-                <option value="Mandiri">Mandiri</option>
-                <option value="Tokopedia">Tokopedia</option>
-                <option value="Shopee">Shopee</option>
-                <option value="PayPal">PayPal</option>
-                <option value="E-Wallet">E-Wallet / QRIS</option>
-              </select>
-            </div>
-          </div>
-
-          <button type="submit" class="btn btn-emerald" style="width:100%;">Simpan Transaksi</button>
+          <button type="submit" class="btn" id="saveTxBtn">Simpan ke Spreadsheet</button>
         </form>
       </div>
+    </section>
 
-      <!-- 3. Collapsible BCA Mutasi CSV/TXT Importer & Paste / Gemini AI -->
-      <div class="card card-pad">
-        <div class="card-head" style="margin-bottom:0;">
-          <div>
-            <h2 class="card-title">Import Mutasi Bank (BCA CSV/TXT) &amp; Asisten AI</h2>
-            <p class="card-sub">Unggah file e-Statement/mutasi myBCA/KlikBCA atau tempel teks mutasi</p>
-          </div>
-          <button type="button" class="btn btn-light btn-sm" data-action="toggle-import-panel" id="btn-toggle-import">Buka Importer</button>
+    <!-- TAB: RIWAYAT DETAIL -->
+    <section class="tab-panel" id="tab-history">
+      <div class="card">
+        <div class="row-between">
+          <h2 class="section-title" style="margin:0">Detail Pengeluaran 2027</h2>
+          <button class="chip" onclick="loadDashboard()">Muat Ulang</button>
         </div>
-
-        <div id="import-panel-body" class="collapse-body">
-          <div class="mode-pills">
-            <button type="button" class="mode-pill active" id="imp-tab-csv" data-action="switch-imp-tab" data-imptab="csv">Upload CSV/TXT BCA</button>
-            <button type="button" class="mode-pill" id="imp-tab-paste" data-action="switch-imp-tab" data-imptab="paste">Paste Mutasi / Teks Bebas</button>
-          </div>
-
-          <div id="imp-body-csv" style="display:flex;flex-direction:column;gap:10px;">
-            <div class="field">
-              <label for="bca-file-input">Pilih File Mutasi (.csv / .txt dari myBCA atau KlikBCA)</label>
-              <input type="file" id="bca-file-input" class="control" accept=".csv,.txt,text/csv,text/plain" style="padding:7px;" />
-            </div>
-            <p class="card-sub">Otomatis membaca tanggal (DD/MM), keterangan multi-baris, nominal, flag DB/CR, QRIS, BI-FAST, VA, dan biaya admin tanpa API Key.</p>
-          </div>
-
-          <div id="imp-body-paste" style="display:none;flex-direction:column;gap:10px;">
-            <div class="field">
-              <label for="paste-mutasi-text">Tempel Mutasi BCA atau Catatan Bahasa Bebas</label>
-              <textarea id="paste-mutasi-text" class="control" placeholder="Contoh:&#10;30/12 TRSF E-BANKING DB TOKOPEDIA 150,000.00 DB&#10;atau: kemarin beli bensin 150rb, bayar PDAM 110.000"></textarea>
-            </div>
-            <div style="display:flex;flex-wrap:wrap;gap:8px;">
-              <button type="button" class="btn btn-emerald btn-sm" data-action="parse-paste-local">Parse Lokal (Tanpa API Key)</button>
-              <button type="button" class="btn btn-indigo btn-sm" data-action="parse-paste-gemini">Ekstrak dengan Gemini AI</button>
-            </div>
-          </div>
-
-          <div id="import-preview-wrap" style="display:none;flex-direction:column;gap:10px;">
-            <div class="card-head" style="margin-bottom:0;">
-              <strong id="import-preview-count" style="font-size:13px;">0 baris terdeteksi</strong>
-              <button type="button" class="btn btn-emerald btn-sm" data-action="commit-import-preview">Simpan Baris Terpilih</button>
-            </div>
-            <div id="import-preview-list" style="display:flex;flex-direction:column;gap:8px;"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 4. Transaction History -->
-      <div class="card card-pad">
-        <div class="card-head">
-          <div>
-            <h2 class="card-title">Riwayat Transaksi</h2>
-            <p class="card-sub" id="history-count-label">0 transaksi</p>
-          </div>
-          <button type="button" class="btn btn-light btn-sm" data-action="reset-tx-filters">Reset Filter</button>
-        </div>
-
-        <div class="grid-4" style="margin-bottom:12px;">
-          <input type="text" id="f-search" class="control" placeholder="Cari deskripsi/pos..." />
-          <select id="f-group" class="control">
-            <option value="ALL">Semua Kelompok</option>
-            <option value="expense">Expense</option>
-            <option value="saving">Saving</option>
-            <option value="hutang">Hutang</option>
-            <option value="income">Income</option>
-          </select>
-          <select id="f-source" class="control">
-            <option value="ALL">Semua Sumber</option>
-            <option value="bank">Bank &amp; Kartu Kredit</option>
-            <option value="ecommerce">E-Commerce &amp; Travel</option>
-            <option value="wallet">PayPal &amp; E-Wallet</option>
-            <option value="import_bca">Import Mutasi BCA</option>
-            <option value="manual">Input Manual</option>
-          </select>
-          <select id="f-scope" class="control">
-            <option value="cycle">Siklus Aktif</option>
-            <option value="all">Semua Waktu</option>
-          </select>
-        </div>
-
-        <div class="table-wrap tx-desktop-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Tanggal</th>
-                <th>Kelompok / Pos</th>
-                <th>Deskripsi</th>
-                <th>Sumber</th>
-                <th style="text-align:right;">Nominal</th>
-                <th style="text-align:center;">Aksi</th>
-              </tr>
-            </thead>
-            <tbody id="tx-tbody"></tbody>
-          </table>
-        </div>
-
-        <div id="tx-mobile-list" class="tx-mobile-list"></div>
+        <div id="txList"><div class="empty">Belum ada transaksi.</div></div>
       </div>
     </section>
 
-    <!-- ==================== TAB 2: REKAP & ALOKASI 2027 ==================== -->
-    <section id="tab-rekap" class="tab-panel">
-
-      <!-- Controls Bar -->
-      <div class="card card-pad">
-        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
-          <div class="mode-pills">
-            <button type="button" class="mode-pill active" data-action="set-rekap-mode" data-mode="monthly">Rekap Per Bulan</button>
-            <button type="button" class="mode-pill" data-action="set-rekap-mode" data-mode="yearly">Rekap Per Tahun</button>
-            <button type="button" class="mode-pill" data-action="set-rekap-mode" data-mode="matrix">Matriks 12 Bulan (2027)</button>
-          </div>
-          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
-            <select id="rekap-year" class="control" style="width:auto;min-width:96px;">
-              <option value="2026">2026</option>
-              <option value="2027">2027</option>
-              <option value="2028">2028</option>
-            </select>
-            <select id="rekap-month" class="control" style="width:auto;min-width:120px;"></select>
-            <button type="button" class="btn btn-amber btn-sm" data-action="goto-2027-plan">Buka Rencana 2027</button>
-          </div>
+    <!-- TAB: TRANSAKSI CC -->
+    <section class="tab-panel" id="tab-cc">
+      <div class="card">
+        <h2 class="section-title">Log Transaksi CC (Dari Gmail)</h2>
+        <div class="tx-meta" style="margin-bottom:8px;">
+          Dipisah dari total pengeluaran agar tidak double counting dengan pembayaran tagihan CC.
         </div>
-      </div>
-
-      <!-- 4 KPI Cards -->
-      <div class="grid-4" id="rekap-kpi-grid"></div>
-
-      <!-- Dynamic Rekap Body (Monthly / Yearly / Matrix) -->
-      <div class="card card-pad" id="rekap-body-card"></div>
-
-      <!-- Zero-CDN SVG Charts -->
-      <div class="charts-grid">
-        <div class="card card-pad">
-          <div class="card-head">
-            <div>
-              <h3 class="card-title">Distribusi Rencana Alokasi</h3>
-              <p class="card-sub" id="chart-donut-sub">Hutang • Expense • Saving</p>
-            </div>
-          </div>
-          <div id="svg-donut-wrap" class="donut-wrap"></div>
-        </div>
-
-        <div class="card card-pad">
-          <div class="card-head">
-            <div>
-              <h3 class="card-title">Perbandingan 12 Bulan</h3>
-              <p class="card-sub">Pendapatan vs Rencana Alokasi vs Realisasi</p>
-            </div>
-          </div>
-          <div id="svg-bar-wrap" style="overflow-x:auto;"></div>
-        </div>
-      </div>
-
-      <!-- AI Financial Consultant -->
-      <div class="ai-box">
-        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
-          <div>
-            <h3 style="margin:0;font-size:16px;font-weight:800;">Konsultan Keuangan Gemini AI</h3>
-            <p style="margin:2px 0 0;font-size:12px;color:#cbd5e1;">Menganalisis arus kas, defisit Jan/Mei/Jun 2027, dan dampak pelunasan CC BRI/BNI/BCA</p>
-          </div>
-          <button type="button" class="btn btn-emerald btn-sm" data-action="run-ai-analysis">Analisis Keuangan Sekarang</button>
-        </div>
-        <div id="ai-analysis-output" class="ai-output">Klik "Analisis Keuangan Sekarang" untuk melihat evaluasi otomatis dari Gemini AI (atau analisis lokal cerdas jika API Key belum diisi).</div>
+        <div id="ccList"><div class="empty">Belum ada data CC. Tekan Sync Gmail.</div></div>
       </div>
     </section>
 
+    <!-- TAB: PENGATURAN -->
+    <section class="tab-panel" id="tab-settings">
+      <div class="card">
+        <h2 class="section-title">Koneksi Apps Script</h2>
+        <label for="sUrl">URL Web App (Google Apps Script)</label>
+        <input type="url" id="sUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+        <label for="sToken">API Token (dari menu FinTrack &gt; Lihat API Token)</label>
+        <input type="text" id="sToken" placeholder="Tempel API_TOKEN di sini" />
+        <button class="btn" onclick="saveConnection()">Simpan &amp; Hubungkan</button>
+        <button class="btn secondary" onclick="syncGmail()">Sync Gmail Sekarang</button>
+      </div>
+      <div class="card">
+        <h2 class="section-title">Info Sinkronisasi</h2>
+        <div class="tx-meta" id="settingsMeta">Belum terhubung.</div>
+      </div>
+    </section>
   </main>
 
-  <!-- MOBILE FIXED BOTTOM NAV -->
-  <nav class="mobile-bottom-nav" aria-label="Navigasi Mobile">
-    <button type="button" class="bottom-nav-btn active" data-action="switch-tab" data-tab="input">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-      <span>Input &amp; Mutasi</span>
-      <span class="nav-badge" id="mobile-tx-badge">0</span>
-    </button>
-    <button type="button" class="bottom-nav-btn" data-action="switch-tab" data-tab="rekap">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
-      <span>Rekap 2027</span>
-    </button>
+  <nav>
+    <button class="active" data-tab="home" onclick="switchTab('home')">Ringkasan</button>
+    <button data-tab="add" onclick="switchTab('add')">+ Catat</button>
+    <button data-tab="history" onclick="switchTab('history')">Riwayat</button>
+    <button data-tab="cc" onclick="switchTab('cc')">CC Gmail</button>
+    <button data-tab="settings" onclick="switchTab('settings')">Atur</button>
   </nav>
 
-  <!-- MODAL: EDIT TRANSACTION -->
-  <div id="edit-tx-modal" class="modal-backdrop" role="dialog" aria-modal="true">
-    <div class="modal-box">
-      <div class="modal-head">
-        <h3>Edit Transaksi</h3>
-        <button type="button" class="btn btn-light btn-sm" data-action="close-modal" data-modal="edit-tx-modal">Tutup</button>
-      </div>
-      <form id="edit-tx-form" style="display:flex;flex-direction:column;gap:12px;">
-        <input type="hidden" id="edit-tx-id" />
-        <div class="grid-2">
-          <div class="field">
-            <label for="edit-tx-date">Tanggal</label>
-            <input type="date" id="edit-tx-date" class="control" required />
-          </div>
-          <div class="field">
-            <label for="edit-tx-group">Kelompok</label>
-            <select id="edit-tx-group" class="control">
-              <option value="expense">Expense</option>
-              <option value="saving">Saving</option>
-              <option value="hutang">Hutang</option>
-              <option value="income">Income</option>
-            </select>
-          </div>
-        </div>
-        <div class="grid-2">
-          <div class="field">
-            <label for="edit-tx-pos">Pos</label>
-            <select id="edit-tx-pos" class="control"></select>
-          </div>
-          <div class="field">
-            <label for="edit-tx-amount">Nominal (Rp)</label>
-            <input type="number" id="edit-tx-amount" class="control" min="0" step="1" required />
-          </div>
-        </div>
-        <div class="field">
-          <label for="edit-tx-desc">Deskripsi</label>
-          <input type="text" id="edit-tx-desc" class="control" required />
-        </div>
-        <div style="display:flex;justify-content:space-between;gap:8px;">
-          <button type="button" class="btn btn-danger" data-action="delete-tx-modal">Hapus</button>
-          <div style="display:flex;gap:8px;">
-            <button type="button" class="btn btn-light" data-action="close-modal" data-modal="edit-tx-modal">Batal</button>
-            <button type="submit" class="btn btn-emerald">Simpan Perubahan</button>
-          </div>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL: POS DETAIL & EDIT BUDGET -->
-  <div id="pos-detail-modal" class="modal-backdrop" role="dialog" aria-modal="true">
-    <div class="modal-box">
-      <div class="modal-head">
-        <h3 id="pos-detail-title">Detail Pos</h3>
-        <button type="button" class="btn btn-light btn-sm" data-action="close-modal" data-modal="pos-detail-modal">Tutup</button>
-      </div>
-      <div class="setting-section">
-        <div class="field">
-          <label id="pos-budget-label" for="pos-budget-input">Edit Budget Bulan Ini (Rp)</label>
-          <input type="number" id="pos-budget-input" class="control" min="0" step="1000" />
-        </div>
-        <label class="checkbox-row">
-          <input type="checkbox" id="pos-budget-apply-rest" />
-          <span>Terapkan angka ini ke bulan-bulan berikutnya di tahun ini</span>
-        </label>
-        <button type="button" class="btn btn-emerald btn-sm" data-action="save-pos-budget">Simpan Budget Pos</button>
-      </div>
-      <div>
-        <strong style="font-size:13px;display:block;margin-bottom:8px;">Transaksi pada Pos &amp; Siklus Ini</strong>
-        <div id="pos-detail-tx-list" style="display:flex;flex-direction:column;gap:8px;"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: GOOGLE DRIVE SYNC & BACKUP -->
-  <div id="drive-modal" class="modal-backdrop" role="dialog" aria-modal="true">
-    <div class="modal-box">
-      <div class="modal-head">
-        <h3>Google Drive Sync &amp; Backup</h3>
-        <button type="button" class="btn btn-light btn-sm" data-action="close-modal" data-modal="drive-modal">Tutup</button>
-      </div>
-      <div class="setting-section">
-        <p style="margin:0;font-size:13px;color:var(--text-sub);">
-          Database cloud: <strong>FinTrack_2027_Database.json</strong> (menyimpan transaksi, matriks budget 2027, dan pengaturan).
-        </p>
-        <div id="drive-status-text" class="badge badge-slate" style="align-self:flex-start;">Belum Terhubung ke Drive</div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;">
-          <button type="button" class="btn btn-emerald btn-sm" data-action="connect-drive">Hubungkan Drive</button>
-          <button type="button" class="btn btn-indigo btn-sm" data-action="drive-save">Simpan ke Drive</button>
-          <button type="button" class="btn btn-light btn-sm" data-action="drive-load">Muat dari Drive</button>
-        </div>
-      </div>
-      <div class="setting-section">
-        <strong style="font-size:13px;">Backup Lokal (JSON &amp; CSV Excel)</strong>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;">
-          <button type="button" class="btn btn-light btn-sm" data-action="export-json">Export JSON</button>
-          <label class="btn btn-light btn-sm" style="margin:0;cursor:pointer;">
-            <span>Import JSON</span>
-            <input type="file" id="import-json-input" accept=".json,application/json" style="display:none;" />
-          </label>
-          <button type="button" class="btn btn-light btn-sm" data-action="export-csv">Export CSV (Excel)</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: SETTINGS -->
-  <div id="settings-modal" class="modal-backdrop" role="dialog" aria-modal="true">
-    <div class="modal-box">
-      <div class="modal-head">
-        <h3>Pengaturan Siklus, Gmail &amp; AI</h3>
-        <button type="button" class="btn btn-light btn-sm" data-action="close-modal" data-modal="settings-modal">Tutup</button>
-      </div>
-
-      <div class="setting-section">
-        <strong style="font-size:13px;">1. Siklus Gajian &amp; Kurs USD</strong>
-        <div class="grid-2">
-          <div class="field">
-            <label for="set-payday">Tanggal Gajian (1–31)</label>
-            <input type="number" id="set-payday" class="control" min="1" max="31" />
-          </div>
-          <div class="field">
-            <label for="set-usd-rate">Kurs USD ke IDR</label>
-            <input type="number" id="set-usd-rate" class="control" min="1000" step="100" />
-          </div>
-        </div>
-      </div>
-
-      <div class="setting-section">
-        <strong style="font-size:13px;">2. Koneksi Google OAuth &amp; Gemini AI</strong>
-        <div class="field">
-          <label for="set-client-id">Google OAuth Client ID (.apps.googleusercontent.com)</label>
-          <input type="text" id="set-client-id" class="control" placeholder="123456-abc.apps.googleusercontent.com" />
-        </div>
-        <div class="field">
-          <label for="set-gemini-key">Gemini API Key (Opsional)</label>
-          <input type="password" id="set-gemini-key" class="control" placeholder="AIza..." />
-        </div>
-      </div>
-
-      <div class="setting-section">
-        <strong style="font-size:13px;">3. Prioritas Sumber Gmail &amp; Anti-Dobel</strong>
-        <div class="field">
-          <label for="set-source-mode">Mode Penggabungan Mutasi</label>
-          <select id="set-source-mode" class="control">
-            <option value="bank_primary">Bank Utama + E-Commerce Pelengkap (Default)</option>
-            <option value="bank_only">Hanya Bank &amp; Kartu Kredit</option>
-            <option value="all">Semua Sumber (Tanpa Penggabungan)</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="set-admin-tol">Toleransi Biaya Admin Bank (Rp)</label>
-          <input type="number" id="set-admin-tol" class="control" min="0" step="500" />
-        </div>
-        <label class="checkbox-row">
-          <input type="checkbox" id="set-include-wallet" />
-          <span>Sertakan PayPal &amp; E-Wallet saat mode "Hanya Bank" aktif</span>
-        </label>
-        <label class="checkbox-row">
-          <input type="checkbox" id="set-skip-cc-payment" />
-          <span>Abaikan email pelunasan tagihan Kartu Kredit agar tidak dobel</span>
-        </label>
-      </div>
-
-      <div class="setting-section">
-        <strong style="font-size:13px;">4. Manajemen Data</strong>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;">
-          <button type="button" class="btn btn-amber btn-sm" data-action="reset-budget-2027">Reset Budget ke Default 2027</button>
-          <button type="button" class="btn btn-danger btn-sm" data-action="delete-all-tx">Hapus Semua Transaksi</button>
-        </div>
-      </div>
-
-      <div style="display:flex;justify-content:flex-end;gap:8px;">
-        <button type="button" class="btn btn-light" data-action="close-modal" data-modal="settings-modal">Batal</button>
-        <button type="button" class="btn btn-emerald" data-action="save-settings">Simpan Pengaturan</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- TOASTS -->
-  <div id="toast-wrap" class="toast-wrap" aria-live="polite"></div>
-
   <script>
-    (function () {
-      'use strict';
+    const MONTHS = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+    const DEFAULT_CATEGORIES = [
+      'hutang bulan sebelumnya','cc bni','cc bca','cc bri','bue',
+      'Air/pdam/pulsa','SPP binar dan kilau','Belanja Mama','nafkah lahir',
+      'Belanja bulanan dan hiburan','bensin','nabung kurban','nabung bulanan',
+      'nabung dana darurat','Tebus Emas Pegadaian','Budget Lebaran','Lain-lain'
+    ];
+    let state = {
+      data: null,
+      selectedMonth: 'ALL'
+    };
 
-      // =========================================================================
-      // 1. CONSTANTS & EXACT 2027 BUDGET MATRIX DEFAULT
-      // =========================================================================
-      const STORAGE_KEY = 'fintrack_state_v2027';
-      const OAUTH_STORAGE_KEY = 'fintrack_oauth_tokens_v2027';
-      const LEGACY_KEYS = ['fintrack_2026_zero_cdn_v2'];
-      const GMAIL_SCOPE = 'https://www.googleapis.com/auth/gmail.readonly';
-      const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
-      const DRIVE_FILENAME = 'FinTrack_2027_Database.json';
-      const TARGET_EMAILS = ['sihabbudin.asrof@gmail.com', 'sgenk878@gmail.com'];
-
-      const MONTHS_ID = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-      const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-
-      const GROUP_META = {
-        hutang: { label: 'Hutang & Cicilan', color: '#4f46e5', badge: 'badge-indigo' },
-        expense: { label: 'Expense / Pengeluaran Rutin', color: '#d97706', badge: 'badge-amber' },
-        saving: { label: 'Saving / Tabungan', color: '#059669', badge: 'badge-emerald' },
-        income: { label: 'Pendapatan', color: '#0d9488', badge: 'badge-teal' }
+    function getConfig() {
+      return {
+        url: (localStorage.getItem('fintrack_url') || '').trim(),
+        token: (localStorage.getItem('fintrack_token') || '').trim()
       };
+    }
 
-      const POS_BY_GROUP = {
-        hutang: ['hutang bulan sebelumnya', 'cc bni', 'cc bca', 'cc bri', 'bue'],
-        expense: ['Air/pdam/pulsa', 'SPP binar dan kilau', 'Belanja Mama', 'nafkah lahir', 'Belanja bulanan dan hiburan', 'bensin', 'Lain-lain'],
-        saving: ['nabung kurban', 'nabung bulanan', 'nabung dana darurat'],
-        income: ['Gaji', 'THR / Bonus']
-      };
+    function fmtRp(num) {
+      const n = Number(num || 0);
+      return 'Rp' + Math.round(n).toLocaleString('id-ID');
+    }
 
-      const DEFAULT_MATRIX_2027 = {
-        'hutang bulan sebelumnya': [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-        'cc bni': [295799, 295799, 274709, 274709, 274709, 274709, 274709, 0, 0, 0, 0, 0],
-        'cc bca': [1862776, 321843, 321843, 321843, 182481, 182481, 182481, 0, 0, 0, 0, 0],
-        'cc bri': [1609500, 561715, 179105, 179105, 179105, 179105, 0, 0, 0, 0, 0, 0],
-        'bue': [1300000, 1300000, 1300000, 1300000, 1300000, 1300000, 1300000, 1300000, 1300000, 1300000, 1300000, 1300000],
-
-        'Air/pdam/pulsa': [1500000, 1500000, 1500000, 1500000, 1500000, 1500000, 1500000, 1500000, 1500000, 1500000, 1500000, 1500000],
-        'SPP binar dan kilau': [1600000, 1600000, 1600000, 1600000, 1600000, 6600000, 1600000, 1600000, 1600000, 1600000, 1600000, 1600000],
-        'Belanja Mama': [1500000, 1500000, 1500000, 1500000, 1500000, 1500000, 1500000, 1500000, 1500000, 1500000, 1500000, 1500000],
-        'nafkah lahir': [500000, 500000, 500000, 500000, 500000, 500000, 500000, 500000, 500000, 500000, 500000, 500000],
-        'Belanja bulanan dan hiburan': [3000000, 3500000, 3500000, 3500000, 3500000, 3500000, 3500000, 3500000, 3500000, 3500000, 3500000, 3500000],
-        'bensin': [1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000],
-        'Lain-lain': [800000, 800000, 7800000, 800000, 800000, 800000, 800000, 800000, 800000, 800000, 800000, 800000],
-
-        'nabung kurban': [200000, 200000, 200000, 200000, 2700000, 200000, 200000, 200000, 200000, 200000, 200000, 200000],
-        'nabung bulanan': [200000, 700000, 8000000, 1000000, 1200000, 200000, 1400000, 1900000, 1900000, 1900000, 1900000, 1900000],
-        'nabung dana darurat': [200000, 200000, 200000, 200000, 200000, 200000, 200000, 200000, 200000, 200000, 200000, 200000],
-
-        'Gaji': [13000000, 14000000, 14000000, 14000000, 14000000, 14000000, 14000000, 14000000, 14000000, 14000000, 14000000, 14000000],
-        'THR / Bonus': [0, 0, 14000000, 0, 0, 0, 0, 0, 0, 0, 0, 0]
-      };
-
-      const POS_MIGRATION_MAP = {
-        'bni': { group: 'hutang', pos: 'cc bni' },
-        'bca': { group: 'hutang', pos: 'cc bca' },
-        'bri': { group: 'hutang', pos: 'cc bri' },
-        'nafkah llahir': { group: 'expense', pos: 'nafkah lahir' },
-        'lain-lain': { group: 'expense', pos: 'Lain-lain' },
-        'souvenir niken': { group: 'expense', pos: 'Lain-lain' },
-        'les binar': { group: 'expense', pos: 'Lain-lain' },
-        'belanja lebaran': { group: 'expense', pos: 'Belanja bulanan dan hiburan' }
-      };
-
-      function cloneMatrix(m) {
-        const out = {};
-        Object.keys(m).forEach(function (k) { out[k] = m[k].slice(); });
-        return out;
+    function showStatus(msg, type) {
+      const box = document.getElementById('statusBox');
+      box.className = 'status show ' + (type || 'info');
+      box.textContent = msg;
+      if (type === 'ok') {
+        setTimeout(() => { box.classList.remove('show'); }, 4500);
       }
+    }
 
-      // =========================================================================
-      // 2. APPLICATION STATE (ZERO DUMMY TRANSACTIONS)
-      // =========================================================================
-      let state = {
-        settings: {
-          paydayDay: 30,
-          usdRate: 16200,
-          clientId: '',
-          geminiKey: '',
-          sourceMode: 'bank_primary',
-          adminTolerance: 10000,
-          includeWalletInBankOnly: true,
-          skipCcPayment: true,
-          persistOAuthSession: true
-        },
-        budgetMatrix: {
-          '2027': cloneMatrix(DEFAULT_MATRIX_2027)
-        },
-        transactions: []
-      };
+    function escapeHtml(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
 
-      // Runtime + persisted OAuth token sessions
-      let gmailSessions = TARGET_EMAILS.map(function (email) {
-        return { email: email, connected: false, expired: false, token: '', expiresAt: 0, connectedAt: 0, lastSync: '', processedIds: [] };
+    function calcCyclePeriod(dateStr) {
+      const parts = dateStr.split('-');
+      if (parts.length !== 3) return MONTHS[0];
+      let y = Number(parts[0]);
+      let m = Number(parts[1]) - 1;
+      const d = Number(parts[2]);
+      if (d >= 30) {
+        m += 1;
+        if (m > 11) { m = 0; y += 1; }
+      }
+      return { periode: MONTHS[m], tahun: y };
+    }
+
+    function previewCycle() {
+      const val = document.getElementById('fDate').value;
+      if (!val) return;
+      const c = calcCyclePeriod(val);
+      document.getElementById('fPeriode').value = c.periode;
+      document.getElementById('cyclePreview').textContent = 'Otomatis masuk periode: ' + c.periode + ' ' + c.tahun;
+    }
+
+    function initSelectors(categories) {
+      const pSel = document.getElementById('fPeriode');
+      pSel.innerHTML = MONTHS.map(m => '<option value="' + m + '">' + m + '</option>').join('');
+      const kSel = document.getElementById('fKategori');
+      const list = (categories && categories.length) ? categories : DEFAULT_CATEGORIES;
+      kSel.innerHTML = list.map(c => '<option value="' + escapeHtml(c) + '">' + escapeHtml(c) + '</option>').join('');
+
+      const today = new Date();
+      const pad = n => (n < 10 ? '0' : '') + n;
+      document.getElementById('fDate').value = today.getFullYear() + '-' + pad(today.getMonth() + 1) + '-' + pad(today.getDate());
+      previewCycle();
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      document.querySelectorAll('nav button').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-tab') === name);
       });
-      let driveSession = { connected: false, expired: false, token: '', expiresAt: 0, connectedAt: 0, fileId: '' };
-      function saveOAuthTokens() {
-        if (!state.settings.persistOAuthSession) {
-          clearAllStoredOAuthTokens();
-          return;
-        }
-        try {
-          const payload = { gmail: {}, drive: null };
-          gmailSessions.forEach(function (s) {
-            if (s.token && s.expiresAt > Date.now()) {
-              payload.gmail[s.email] = {
-                token: s.token,
-                expiresAt: s.expiresAt,
-                connectedAt: s.connectedAt || Date.now(),
-                email: s.email,
-                scope: GMAIL_SCOPE,
-                lastSync: s.lastSync || ''
-              };
-            }
-          });
-          if (driveSession.token && driveSession.expiresAt > Date.now()) {
-            payload.drive = {
-              token: driveSession.token,
-              expiresAt: driveSession.expiresAt,
-              connectedAt: driveSession.connectedAt || Date.now(),
-              scope: DRIVE_SCOPE
-            };
-          }
-          localStorage.setItem(OAUTH_STORAGE_KEY, JSON.stringify(payload));
-        } catch (e) {
-          console.warn('saveOAuthTokens error:', e);
-        }
+    }
+
+    function renderMonthChips() {
+      const bar = document.getElementById('monthChips');
+      const allBtn = '<button class="chip ' + (state.selectedMonth === 'ALL' ? 'active' : '') +
+        '" onclick="selectMonth(\'ALL\')">Semua 2027</button>';
+      const mBtns = MONTHS.map(m =>
+        '<button class="chip ' + (state.selectedMonth === m ? 'active' : '') +
+        '" onclick="selectMonth(\'' + m + '\')">' + m + '</button>'
+      ).join('');
+      bar.innerHTML = allBtn + mBtns;
+    }
+
+    function selectMonth(m) {
+      state.selectedMonth = m;
+      renderMonthChips();
+      renderDashboard();
+    }
+
+    function saveConnection() {
+      const url = document.getElementById('sUrl').value.trim();
+      const token = document.getElementById('sToken').value.trim();
+      if (!url) { showStatus('Isi URL Web App terlebih dahulu.', 'err'); return; }
+      localStorage.setItem('fintrack_url', url);
+      localStorage.setItem('fintrack_token', token);
+      loadDashboard();
+    }
+
+    async function loadDashboard() {
+      const cfg = getConfig();
+      if (!cfg.url) {
+        switchTab('settings');
+        showStatus('Isi URL Web App & API Token dari Google Sheets.', 'info');
+        return;
       }
-
-      function clearAllStoredOAuthTokens() {
-        try {
-          localStorage.removeItem(OAUTH_STORAGE_KEY);
-        } catch (e) {}
-      }
-
-      function restoreOAuthTokens() {
-        if (!state.settings.persistOAuthSession) return;
-        try {
-          const raw = localStorage.getItem(OAUTH_STORAGE_KEY);
-          if (!raw) return;
-          const parsed = JSON.parse(raw);
-          const now = Date.now();
-          let changed = false;
-
-          if (parsed && parsed.gmail) {
-            gmailSessions.forEach(function (s) {
-              const entry = parsed.gmail[s.email];
-              if (entry && entry.lastSync) s.lastSync = entry.lastSync;
-              if (entry && entry.token && entry.expiresAt) {
-                if (now < entry.expiresAt) {
-                  s.connected = true;
-                  s.expired = false;
-                  s.token = entry.token;
-                  s.expiresAt = entry.expiresAt;
-                  s.connectedAt = entry.connectedAt || now;
-                } else {
-                  s.connected = false;
-                  s.expired = true;
-                  s.token = '';
-                  changed = true;
-                }
-              }
-            });
-          }
-
-          if (parsed && parsed.drive && parsed.drive.token && parsed.drive.expiresAt) {
-            if (now < parsed.drive.expiresAt) {
-              driveSession.connected = true;
-              driveSession.expired = false;
-              driveSession.token = parsed.drive.token;
-              driveSession.expiresAt = parsed.drive.expiresAt;
-              driveSession.connectedAt = parsed.drive.connectedAt || now;
-            } else {
-              driveSession.connected = false;
-              driveSession.expired = true;
-              driveSession.token = '';
-              changed = true;
-            }
-          }
-
-          if (changed) saveOAuthTokens();
-        } catch (e) {
-          console.warn('restoreOAuthTokens error:', e);
-        }
-      }
-
-      function formatRemainingTime(expiresAt) {
-        const diffMs = expiresAt - Date.now();
-        if (diffMs <= 0) return { text: 'Sesi habis — perlu perbarui', status: 'expired' };
-        const mins = Math.ceil(diffMs / 60000);
-        const until = new Date(expiresAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-        if (mins <= 10) return { text: 'Segera habis • sisa ' + mins + ' mnt (s.d. ' + until + ')', status: 'expiring' };
-        return { text: 'Aktif • sisa ' + mins + ' mnt (s.d. ' + until + ')', status: 'active' };
-      }
-
-      function checkOAuthExpiry() {
-        const now = Date.now();
-        let changed = false;
-        gmailSessions.forEach(function (s) {
-          if (s.connected && s.expiresAt > 0 && now >= s.expiresAt) {
-            s.connected = false;
-            s.expired = true;
-            s.token = '';
-            changed = true;
-          }
-        });
-        if (driveSession.connected && driveSession.expiresAt > 0 && now >= driveSession.expiresAt) {
-          driveSession.connected = false;
-          driveSession.expired = true;
-          driveSession.token = '';
-          changed = true;
-        }
-        if (changed) saveOAuthTokens();
-        renderGmailGrid();
-        renderDriveStatusUI();
-      }
-
-      function renderDriveStatusUI() {
-        const el = document.getElementById('drive-status-text');
-        if (!el) return;
-        if (driveSession.connected && driveSession.expiresAt > Date.now()) {
-          const info = formatRemainingTime(driveSession.expiresAt);
-          el.textContent = info.text;
-          el.className = 'badge ' + (info.status === 'expiring' ? 'badge-amber' : 'badge-emerald');
-        } else if (driveSession.expired) {
-          el.textContent = 'Sesi Habis — ketuk Hubungkan Drive';
-          el.className = 'badge badge-rose';
-        } else {
-          el.textContent = 'Belum Terhubung ke Drive';
-          el.className = 'badge badge-slate';
-        }
-      }
-
-      function connectGmail(email, isSilentRefresh) {
-        const cid = (state.settings.clientId || '').trim();
-        if (!cid) { openModal('settings-modal'); toast('Isi Google OAuth Client ID di Pengaturan dulu.', 'info'); return; }
-        if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) { toast('Google Login sedang dimuat, coba lagi sebentar.', 'info'); return; }
-
-        const client = window.google.accounts.oauth2.initTokenClient({
-          client_id: cid,
-          scope: GMAIL_SCOPE,
-          hint: email,
-          callback: async function (resp) {
-            if (resp.error) {
-              toast('Otorisasi gagal: ' + resp.error, 'error');
-              return;
-            }
-            const sess = gmailSessions.find(function (s) { return s.email === email; });
-            if (sess) {
-              const ttlSec = resp.expires_in ? Number(resp.expires_in) : 3600;
-              sess.connected = true;
-              sess.expired = false;
-              sess.token = resp.access_token;
-              sess.connectedAt = Date.now();
-              sess.expiresAt = Date.now() + Math.max(60, ttlSec - 60) * 1000;
-            }
-            saveOAuthTokens();
-            renderGmailGrid();
-            toast('Akun ' + email + ' terhubung!', '');
-            await syncGmailAccount(email);
-          }
-        });
-        client.requestAccessToken({ prompt: isSilentRefresh ? '' : 'consent', login_hint: email });
-      }
-
-      function disconnectGmail(email) {
-        const sess = gmailSessions.find(function (s) { return s.email === email; });
-        if (!sess) return;
-        sess.connected = false;
-        sess.expired = false;
-        sess.token = '';
-        sess.expiresAt = 0;
-        saveOAuthTokens();
-        renderGmailGrid();
-        toast('Sesi ' + email + ' diputuskan (transaksi tetap aman).', 'info');
-      }
-
-      function fmtRp(val) {
-        const n = Math.round(Number(val) || 0);
-        return (n < 0 ? '-Rp ' : 'Rp ') + Math.abs(n).toLocaleString('id-ID');
-      }
-
-      function fmtRpCompact(val) {
-        const n = Math.round(Number(val) || 0);
-        return (n < 0 ? '-' : '') + Math.abs(n).toLocaleString('id-ID');
-      }
-
-      function parseNumInput(str) {
-        return parseInt(String(str || '').replace(/[^\d]/g, ''), 10) || 0;
-      }
-
-      function getTodayISO() {
-        const d = new Date();
-        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-      }
-
-      function addDaysISO(baseISO, offset) {
-        const parts = baseISO.split('-');
-        const dt = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10) + offset);
-        return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
-      }
-
-      function fmtDateShort(iso) {
-        if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || '-';
-        const p = iso.split('-');
-        return parseInt(p[2], 10) + ' ' + MONTHS_SHORT[parseInt(p[1], 10) - 1] + ' ' + p[0];
-      }
-
-      function toast(msg, type) {
-        const wrap = document.getElementById('toast-wrap');
-        if (!wrap) return;
-        const el = document.createElement('div');
-        el.className = 'toast ' + (type || '');
-        el.textContent = msg;
-        wrap.appendChild(el);
-        setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 3800);
-      }
-
-      function findGroupForPos(posName) {
-        const groups = Object.keys(POS_BY_GROUP);
-        for (let i = 0; i < groups.length; i++) {
-          if (POS_BY_GROUP[groups[i]].indexOf(posName) !== -1) return groups[i];
-        }
-        return 'expense';
-      }
-
-      function ensureYearMatrix(year) {
-        const key = String(year);
-        if (!state.budgetMatrix[key]) {
-          state.budgetMatrix[key] = cloneMatrix(DEFAULT_MATRIX_2027);
-        }
-        return state.budgetMatrix[key];
-      }
-
-      // =========================================================================
-      // 4. DYNAMIC PAYDAY CYCLE ENGINE (DEFAULT = 30)
-      // =========================================================================
-      function daysInMonth(y, m0) {
-        return new Date(y, m0 + 1, 0).getDate();
-      }
-
-      function getCyclePeriod(dateStr, paydayOverride) {
-        const payday = Math.min(31, Math.max(1, parseInt(paydayOverride || state.settings.paydayDay, 10) || 30));
-        if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
-          return getCyclePeriod(getTodayISO(), payday);
-        }
-        const p = dateStr.split('-');
-        let y = parseInt(p[0], 10);
-        let m0 = parseInt(p[1], 10) - 1;
-        const d = parseInt(p[2], 10);
-
-        if (payday > 1) {
-          const eff = Math.min(payday, daysInMonth(y, m0));
-          if (d >= eff) {
-            m0 += 1;
-            if (m0 > 11) { m0 = 0; y += 1; }
-          }
-        }
-        return { year: y, monthIndex: m0, key: y + '-' + String(m0 + 1).padStart(2, '0') };
-      }
-
-      function getCycleRange(year, monthIndex, paydayOverride) {
-        const payday = Math.min(31, Math.max(1, parseInt(paydayOverride || state.settings.paydayDay, 10) || 30));
-        if (payday === 1) {
-          const last = daysInMonth(year, monthIndex);
-          return {
-            startISO: year + '-' + String(monthIndex + 1).padStart(2, '0') + '-01',
-            endISO: year + '-' + String(monthIndex + 1).padStart(2, '0') + '-' + String(last).padStart(2, '0')
-          };
-        }
-        let py = year;
-        let pm0 = monthIndex - 1;
-        if (pm0 < 0) { pm0 = 11; py -= 1; }
-        const startDay = Math.min(payday, daysInMonth(py, pm0));
-        const startISO = py + '-' + String(pm0 + 1).padStart(2, '0') + '-' + String(startDay).padStart(2, '0');
-
-        const currEff = Math.min(payday, daysInMonth(year, monthIndex));
-        const endDt = new Date(year, monthIndex, currEff - 1);
-        const endISO = endDt.getFullYear() + '-' + String(endDt.getMonth() + 1).padStart(2, '0') + '-' + String(endDt.getDate()).padStart(2, '0');
-        return { startISO: startISO, endISO: endISO };
-      }
-
-      function getDaysRemainingInCycle(year, monthIndex) {
-        const range = getCycleRange(year, monthIndex);
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        const ep = range.endISO.split('-');
-        const end = new Date(parseInt(ep[0], 10), parseInt(ep[1], 10) - 1, parseInt(ep[2], 10));
-        return Math.max(1, Math.round((end.getTime() - today.getTime()) / 86400000) + 1);
-      }
-
-      // =========================================================================
-      // 5. PERSISTENCE & LEGACY MIGRATION
-      // =========================================================================
-      function migrateLegacyTx(raw) {
-        const posLow = String(raw.pos || raw.category || '').toLowerCase().trim();
-        const mapped = POS_MIGRATION_MAP[posLow];
-        const pos = mapped ? mapped.pos : (findGroupForPos(raw.pos || raw.category) && POS_BY_GROUP[findGroupForPos(raw.pos || raw.category)].indexOf(raw.pos || raw.category) !== -1 ? (raw.pos || raw.category) : 'Lain-lain');
-        const group = mapped ? mapped.group : findGroupForPos(pos);
-        return {
-          id: raw.id || ('tx-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
-          date: raw.date || getTodayISO(),
-          group: raw.type === 'IN' ? 'income' : group,
-          pos: raw.type === 'IN' ? 'Gaji' : pos,
-          desc: raw.desc || 'Transaksi',
-          amountIdr: Math.round(Number(raw.amountIdr || raw.amount || 0)),
-          source: raw.platform || raw.source || 'Manual',
-          sourceType: raw.sourceType || detectSourceType(raw.platform || raw.source || 'Manual'),
-          accountEmail: raw.accountEmail || 'Manual',
-          originalCurrency: raw.originalCurrency || 'IDR',
-          originalAmount: Number(raw.originalAmount || raw.amountIdr || 0)
-        };
-      }
-
-      function saveState() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (e) {
-          console.warn('localStorage save error:', e);
-        }
-      }
-
-      function loadState() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (parsed.settings) state.settings = Object.assign({}, state.settings, parsed.settings);
-            if (parsed.budgetMatrix) state.budgetMatrix = parsed.budgetMatrix;
-            if (Array.isArray(parsed.transactions)) state.transactions = parsed.transactions;
-          } else {
-            // Try migrate from legacy v2026 key if present
-            for (let i = 0; i < LEGACY_KEYS.length; i++) {
-              const oldRaw = localStorage.getItem(LEGACY_KEYS[i]);
-              if (oldRaw) {
-                const oldParsed = JSON.parse(oldRaw);
-                if (oldParsed.settings) {
-                  if (oldParsed.settings.clientId) state.settings.clientId = oldParsed.settings.clientId;
-                  if (oldParsed.settings.payday) state.settings.paydayDay = oldParsed.settings.payday;
-                  if (oldParsed.settings.usdToIdrRate) state.settings.usdRate = oldParsed.settings.usdToIdrRate;
-                  if (oldParsed.settings.sourceMode) state.settings.sourceMode = oldParsed.settings.sourceMode === 'all_sources' ? 'all' : oldParsed.settings.sourceMode;
-                }
-                if (Array.isArray(oldParsed.transactions) && oldParsed.transactions.length > 0) {
-                  state.transactions = oldParsed.transactions.map(migrateLegacyTx);
-                }
-                break;
-              }
-            }
-          }
-          // Ensure exact 2027 default matrix always exists
-          if (!state.budgetMatrix['2027']) {
-            state.budgetMatrix['2027'] = cloneMatrix(DEFAULT_MATRIX_2027);
-          }
-        } catch (e) {
-          console.warn('loadState error:', e);
-        }
-      }
-
-      // =========================================================================
-      // 6. AUTO-CATEGORIZATION & SOURCE CLASSIFICATION
-      // =========================================================================
-      function detectSourceType(src) {
-        const s = String(src || '').toLowerCase();
-        if (s === 'manual' || s === 'tunai') return 'manual';
-        if (s.indexOf('import bca') !== -1) return 'import_bca';
-        if (/(paypal|gopay|ovo|dana|linkaja|e-wallet|qris)/.test(s)) return 'wallet';
-        if (/(tokopedia|shopee|blibli|lazada|traveloka|tiket|grab|gojek|google play)/.test(s)) return 'ecommerce';
-        return 'bank';
-      }
-
-      function autoMapPos(text, isIncome) {
-        const u = String(text || '').toUpperCase();
-        if (isIncome) {
-          if (/(THR|BONUS)/.test(u)) return { group: 'income', pos: 'THR / Bonus' };
-          return { group: 'income', pos: 'Gaji' };
-        }
-        if (/(PDAM|AIR|PLN|LISTRIK|TELKOM|INDIHOME|PULSA|PAKET DATA|WIFI|BPJS)/.test(u)) return { group: 'expense', pos: 'Air/pdam/pulsa' };
-        if (/(SPP|SEKOLAH|BINAR|KILAU)/.test(u)) return { group: 'expense', pos: 'SPP binar dan kilau' };
-        if (/(MAMA|IBU|ORANG TUA)/.test(u)) return { group: 'expense', pos: 'Belanja Mama' };
-        if (/(NAFKAH)/.test(u)) return { group: 'expense', pos: 'nafkah lahir' };
-        if (/(BENSIN|SPBU|PERTAMINA|PERTALITE|PERTAMAX|SHELL|BBM)/.test(u)) return { group: 'expense', pos: 'bensin' };
-        if (/(BUE|BU E)/.test(u)) return { group: 'hutang', pos: 'bue' };
-        if (/(KURBAN|QURBAN)/.test(u)) return { group: 'saving', pos: 'nabung kurban' };
-        if (/(DANA DARURAT|EMERGENCY)/.test(u)) return { group: 'saving', pos: 'nabung dana darurat' };
-        if (/(NABUNG|TABUNGAN|BIBIT|BAREKSA|REKSADANA|DEPOSITO|EMAS)/.test(u)) return { group: 'saving', pos: 'nabung bulanan' };
-        if (/(BNI CREDIT|BNICREDIT|CC BNI|KARTU KREDIT BNI)/.test(u)) return { group: 'hutang', pos: 'cc bni' };
-        if (/(BCA CREDIT|KARTUKREDITBCA|CC BCA|KARTU KREDIT BCA)/.test(u)) return { group: 'hutang', pos: 'cc bca' };
-        if (/(BRI CREDIT|CC BRI|KARTU KREDIT BRI)/.test(u)) return { group: 'hutang', pos: 'cc bri' };
-        if (/(TOKOPEDIA|SHOPEE|INDOMARET|ALFAMART|SUPERINDO|BELANJA|GRABFOOD|GOFOOD|MAKAN|KOPI|HIBURAN|NETFLIX|SPOTIFY|BIOSKOP)/.test(u)) {
-          return { group: 'expense', pos: 'Belanja bulanan dan hiburan' };
-        }
-        return { group: 'expense', pos: 'Lain-lain' };
-      }
-
-      // =========================================================================
-      // 7. ANTI-DUPLICATE ENGINE
-      // =========================================================================
-      function dateDiffDays(a, b) {
-        return Math.abs(Math.round((new Date(a + 'T00:00:00') - new Date(b + 'T00:00:00')) / 86400000));
-      }
-
-      function cleanupDuplicates() {
-        const tol = Math.max(0, Number(state.settings.adminTolerance) || 0);
-        const kept = [];
-        let merged = 0;
-
-        const sorted = state.transactions.slice().sort(function (a, b) {
-          const aB = (a.sourceType === 'bank' || a.sourceType === 'import_bca') ? 0 : 1;
-          const bB = (b.sourceType === 'bank' || b.sourceType === 'import_bca') ? 0 : 1;
-          if (aB !== bB) return aB - bB;
-          return b.date.localeCompare(a.date);
-        });
-
-        sorted.forEach(function (tx) {
-          let found = false;
-          for (let i = 0; i < kept.length; i++) {
-            const k = kept[i];
-            if (k.group === 'income' && tx.group !== 'income') continue;
-            if (dateDiffDays(k.date, tx.date) > 1) continue;
-            const pairBankEcom = ((k.sourceType === 'bank' || k.sourceType === 'import_bca') && tx.sourceType === 'ecommerce') ||
-              (k.sourceType === 'ecommerce' && (tx.sourceType === 'bank' || tx.sourceType === 'import_bca'));
-            const exactSame = k.date === tx.date && k.amountIdr === tx.amountIdr && k.source === tx.source && k.desc === tx.desc;
-            if (exactSame || (pairBankEcom && Math.abs(k.amountIdr - tx.amountIdr) <= tol)) {
-              if (pairBankEcom && k.desc.indexOf(tx.source) === -1) {
-                k.desc += ' [Detail ' + tx.source + ']';
-              }
-              merged++;
-              found = true;
-              break;
-            }
-          }
-          if (!found) kept.push(Object.assign({}, tx));
-        });
-
-        state.transactions = kept;
-        saveState();
-        renderAll();
-        toast(merged > 0 ? (merged + ' transaksi dobel berhasil digabung!') : 'Tidak ditemukan transaksi dobel.', merged > 0 ? '' : 'info');
-      }
-
-      // =========================================================================
-      // 8. BCA CSV/TXT & PASTE PARSER (LOCAL, NO API KEY)
-      // =========================================================================
-      function parseBCAAmount(raw) {
-        if (!raw) return 0;
-        const s = raw.trim().replace(/\s/g, '');
-        if (/,\d{2}$/.test(s) && s.indexOf('.') !== -1) {
-          // Format 150.000,00
-          return Math.round(parseFloat(s.replace(/\./g, '').replace(',', '.')) || 0);
-        }
-        if (/\.\d{2}$/.test(s) && s.indexOf(',') !== -1) {
-          // Format 150,000.00
-          return Math.round(parseFloat(s.replace(/,/g, '')) || 0);
-        }
-        return parseNumInput(s.replace(/[,.]\d{2}$/, ''));
-      }
-
-      function parseBCAContent(rawText) {
-        const lines = String(rawText || '').split(/\r?\n/);
-        const results = [];
-        const currYear = new Date().getFullYear();
-
-        for (let i = 0; i < lines.length; i++) {
-          const line = lines[i].trim();
-          if (!line) continue;
-
-          // Match DD/MM or DD/MM/YYYY at start
-          const dateMatch = line.match(/^(\d{1,2})[\/\-](\d{1,2})(?:[\/\-](\d{2,4}))?\s+(.*)$/);
-          if (dateMatch) {
-            const d = dateMatch[1].padStart(2, '0');
-            const m = dateMatch[2].padStart(2, '0');
-            const y = dateMatch[3] ? (dateMatch[3].length === 2 ? '20' + dateMatch[3] : dateMatch[3]) : String(currYear);
-            const rest = dateMatch[4];
-
-            const amtMatch = rest.match(/([\d.,]{3,})\s*(DB|CR)?/i);
-            const amount = amtMatch ? parseBCAAmount(amtMatch[1]) : 0;
-            const flag = (amtMatch && amtMatch[2]) ? amtMatch[2].toUpperCase() : (/\bCR\b/i.test(rest) ? 'CR' : 'DB');
-            const isIncome = flag === 'CR';
-            const cleanDesc = rest.replace(/([\d.,]{3,})\s*(DB|CR)?/i, '').replace(/[,;]+/g, ' ').replace(/\s+/g, ' ').trim() || 'Mutasi BCA';
-
-            if (amount > 0) {
-              const mapped = autoMapPos(cleanDesc, isIncome);
-              results.push({
-                checked: true,
-                date: y + '-' + m + '-' + d,
-                desc: cleanDesc,
-                amountIdr: amount,
-                group: mapped.group,
-                pos: mapped.pos,
-                source: 'Import BCA',
-                sourceType: 'import_bca'
-              });
-            }
-          } else {
-            // Free natural text fallback e.g. "kemarin beli bensin 150rb"
-            const parts = line.split(/[,;]+/);
-            parts.forEach(function (chunk) {
-              const c = chunk.trim();
-              if (!c) return;
-              const numRx = /(\d+(?:[.,]\d+)?)\s*(jt|juta|rb|ribu|k)?\b/i;
-              const nm = c.match(numRx);
-              if (!nm) return;
-              let val = parseFloat(nm[1].replace(/\./g, '').replace(',', '.')) || 0;
-              const unit = (nm[2] || '').toLowerCase();
-              if (unit === 'jt' || unit === 'juta') val *= 1000000;
-              else if (unit === 'rb' || unit === 'ribu' || unit === 'k') val *= 1000;
-              if (val < 1000) return;
-
-              let dt = getTodayISO();
-              if (/kemarin/i.test(c)) dt = addDaysISO(getTodayISO(), -1);
-              const isInc = /(gaji|bonus|thr|masuk|terima)/i.test(c);
-              const mapped = autoMapPos(c, isInc);
-              results.push({
-                checked: true,
-                date: dt,
-                desc: c.replace(numRx, '').replace(/\s+/g, ' ').trim() || 'Catatan Cepat',
-                amountIdr: Math.round(val),
-                group: mapped.group,
-                pos: mapped.pos,
-                source: 'Manual',
-                sourceType: 'manual'
-              });
-            });
-          }
-        }
-        return results;
-      }
-
-      function renderImportPreview() {
-        const wrap = document.getElementById('import-preview-wrap');
-        const list = document.getElementById('import-preview-list');
-        const cnt = document.getElementById('import-preview-count');
-        if (ui.pendingImport.length === 0) {
-          wrap.style.display = 'none';
-          return;
-        }
-        wrap.style.display = 'flex';
-        cnt.textContent = ui.pendingImport.length + ' baris terdeteksi (periksa & ubah pos jika perlu)';
-        list.innerHTML = ui.pendingImport.map(function (item, idx) {
-          const posOpts = [].concat(POS_BY_GROUP.expense, POS_BY_GROUP.saving, POS_BY_GROUP.hutang, POS_BY_GROUP.income)
-            .map(function (p) { return '<option value="' + esc(p) + '"' + (p === item.pos ? ' selected' : '') + '>' + esc(p) + '</option>'; }).join('');
-          return '<div style="border:1px solid var(--border);border-radius:10px;padding:10px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#fff;">' +
-            '<input type="checkbox" data-imp-idx="' + idx + '" class="imp-chk"' + (item.checked ? ' checked' : '') + ' style="width:18px;height:18px;" />' +
-            '<div style="flex:1;min-width:150px;">' +
-              '<div style="font-size:12.5px;font-weight:700;">' + esc(item.desc) + '</div>' +
-              '<div style="font-size:11px;color:var(--text-muted);">' + esc(item.date) + ' • ' + fmtRp(item.amountIdr) + '</div>' +
-            '</div>' +
-            '<select data-imp-pos="' + idx + '" class="control imp-pos" style="width:auto;min-height:36px;font-size:12px;">' + posOpts + '</select>' +
-          '</div>';
-        }).join('');
-      }
-
-      // =========================================================================
-      // 9. GEMINI AI (WITH SMART LOCAL FALLBACK)
-      // =========================================================================
-      async function callGemini(promptText) {
-        const key = (state.settings.geminiKey || '').trim();
-        if (!key) return null;
-        const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + encodeURIComponent(key);
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }] })
-        });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
-        return data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0]
-          ? data.candidates[0].content.parts[0].text
-          : '';
-      }
-
-      async function runAIAnalysis() {
-        const out = document.getElementById('ai-analysis-output');
-        const y = ui.rekapYear;
-        const m = ensureYearMatrix(y);
-
-        const monthlySummary = MONTHS_SHORT.map(function (lbl, idx) {
-          const inc = (m['Gaji'][idx] || 0) + (m['THR / Bonus'][idx] || 0);
-          const exp = [].concat(POS_BY_GROUP.hutang, POS_BY_GROUP.expense, POS_BY_GROUP.saving)
-            .reduce(function (s, p) { return s + (m[p] ? (m[p][idx] || 0) : 0); }, 0);
-          return lbl + ': Pendapatan ' + fmtRp(inc) + ', Alokasi ' + fmtRp(exp) + ', Balance ' + fmtRp(inc - exp);
-        }).join('\n');
-
-        out.textContent = 'Menganalisis rencana keuangan ' + y + '...';
-
-        if ((state.settings.geminiKey || '').trim()) {
-          try {
-            const reply = await callGemini('Anda adalah konsultan keuangan pribadi Indonesia. Analisis ringkas, praktis, dan ramah data anggaran tahun ' + y + ' berikut (soroti defisit Jan/Mei/Jun dan pelunasan CC BRI Jul serta BNI/BCA Agu):\n' + monthlySummary);
-            out.textContent = reply || 'Tidak ada respons dari Gemini AI.';
-            return;
-          } catch (e) {
-            toast('Gemini API gagal (' + e.message + '), menampilkan analisis lokal.', 'info');
-          }
-        }
-
-        // Smart Local Fallback Analysis
-        out.textContent = [
-          'Analisis Pintar Rencana Keuangan ' + y + ' (Mode Lokal):',
-          '',
-          '1. Defisit Arus Kas Terencana:',
-          '   • Januari: -Rp 2.568.075 (beban CC BCA Rp 1.862.776 & CC BRI Rp 1.609.500 masih tinggi).',
-          '   • Mei: -Rp 2.436.295 (lonjakan nabung kurban menjadi Rp 2.700.000).',
-          '   • Juni: -Rp 3.936.295 (lonjakan SPP binar dan kilau menjadi Rp 6.600.000).',
-          '   Saran: Sisihkan sebagian dari THR Maret (+Rp 14.000.000) atau tabungan bulanan Maret (Rp 8.000.000) untuk menutup defisit Mei & Juni.',
-          '',
-          '2. Momen Bebas Cicilan Kartu Kredit:',
-          '   • CC BRI selesai pada Juli 2027.',
-          '   • CC BNI & CC BCA selesai pada Agustus 2027.',
-          '   • Mulai Agustus–Desember 2027 arus kas stabil (Balance Rp 0) dengan tabungan bulanan meningkat ke Rp 1.900.000/bulan.',
-          '',
-          'Tip: Isi Gemini API Key di menu Pengaturan untuk analisis AI interaktif lebih mendalam.'
-        ].join('\n');
-      }
-
-      // =========================================================================
-      // 10. GMAIL OAUTH2 (2 ACCOUNTS) & GOOGLE DRIVE SYNC
-      // =========================================================================
-      function loadGsiScript() {
-        if (document.getElementById('gsi-sdk')) return;
-        const s = document.createElement('script');
-        s.id = 'gsi-sdk';
-        s.src = 'https://accounts.google.com/gsi/client';
-        s.async = true;
-        s.defer = true;
-        document.body.appendChild(s);
-      }
-
-      function decodeB64Url(str) {
-        try {
-          const b64 = str.replace(/-/g, '+').replace(/_/g, '/');
-          const bin = atob(b64);
-          const bytes = new Uint8Array(bin.length);
-          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-          return new TextDecoder('utf-8').decode(bytes);
-        } catch (e) { return ''; }
-      }
-
-      function extractEmailText(payload) {
-        if (!payload) return '';
-        const chunks = [];
-        function walk(part) {
-          if (!part) return;
-          const mime = (part.mimeType || '').toLowerCase();
-          if (part.body && part.body.data && (mime === 'text/plain' || mime === 'text/html')) {
-            const txt = decodeB64Url(part.body.data);
-            chunks.push(mime === 'text/html' ? txt.replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ') : txt);
-          }
-          if (Array.isArray(part.parts)) part.parts.forEach(walk);
-        }
-        walk(payload);
-        return chunks.join('\n').replace(/\s+/g, ' ').trim();
-      }
-
-      function connectGmail(email) {
-        const cid = (state.settings.clientId || '').trim();
-        if (!cid) { openModal('settings-modal'); toast('Isi Google OAuth Client ID di Pengaturan dulu.', 'info'); return; }
-        if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) { toast('Google Login sedang dimuat, coba lagi sebentar.', 'info'); return; }
-
-        const client = window.google.accounts.oauth2.initTokenClient({
-          client_id: cid,
-          scope: GMAIL_SCOPE,
-          hint: email,
-          callback: async function (resp) {
-            if (resp.error) { toast('Otorisasi gagal: ' + resp.error, 'error'); return; }
-            const sess = gmailSessions.find(function (s) { return s.email === email; });
-            if (sess) {
-              sess.connected = true;
-              sess.token = resp.access_token;
-              sess.expiry = Date.now() + (Number(resp.expires_in || 3500) * 1000);
-            }
-            renderGmailGrid();
-            toast('Akun ' + email + ' terhubung!', '');
-            await syncGmailAccount(email);
-          }
-        });
-        client.requestAccessToken({ prompt: 'consent' });
-      }
-
-      async function syncGmailAccount(email) {
-        const sess = gmailSessions.find(function (s) { return s.email === email; });
-        if (!sess || !sess.connected || !sess.token) return 0;
-
-        const q = '-category:promotions (from:(bca.co.id OR bni.co.id OR bri.co.id OR bankmandiri.co.id OR seabank.co.id OR jago.com OR tokopedia.com OR shopee.co.id OR traveloka.com OR paypal.com OR googleplay-noreply@google.com) OR subject:("Notifikasi Transaksi" OR "Credit Card Transaction" OR "Pembayaran Berhasil"))';
-        let added = 0;
-
-        try {
-          const listRes = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=25&q=' + encodeURIComponent(q), {
-            headers: { Authorization: 'Bearer ' + sess.token }
-          });
-          if (listRes.status === 401) {
-            sess.connected = false;
-            sess.expired = true;
-            sess.token = '';
-            sess.expiresAt = 0;
-            saveOAuthTokens();
-            renderGmailGrid();
-            toast('Sesi ' + email + ' telah habis (401). Ketuk "Perbarui Sesi".', 'error');
-            return 0;
-          }
-          if (!listRes.ok) throw new Error('HTTP ' + listRes.status);
-          const listData = await listRes.json();
-          const msgs = Array.isArray(listData.messages) ? listData.messages : [];
-
-          for (let i = 0; i < msgs.length; i++) {
-            const mId = msgs[i].id;
-            if (sess.processedIds.indexOf(mId) !== -1) continue;
-            const res = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/' + mId + '?format=full', {
-              headers: { Authorization: 'Bearer ' + sess.token }
-            });
-            if (!res.ok) continue;
-            const full = await res.json();
-            const hdrs = (full.payload && full.payload.headers) || [];
-            const getH = function (n) { const h = hdrs.find(function (x) { return x.name.toLowerCase() === n.toLowerCase(); }); return h ? h.value : ''; };
-            const from = getH('From');
-            const subj = getH('Subject');
-            const body = extractEmailText(full.payload);
-
-            // Skip promos or CC bill payment notice if configured
-            if (/informasi@klikbca\.com/i.test(from)) { sess.processedIds.push(mId); continue; }
-            if (state.settings.skipCcPayment && /notifikasi pembayaran kartu/i.test(subj)) { sess.processedIds.push(mId); continue; }
-
-            let currency = 'IDR';
-            let origAmt = 0;
-            let idrAmt = 0;
-            const usdM = body.match(/(?:USD|\$)\s*(\d+(?:[.,]\d{1,2})?)/i);
-            const idrM = body.match(/(?:IDR|Rp\.?)\s*([\d.,]{3,})/i);
-            if (usdM && /paypal|usd/i.test(from + ' ' + body)) {
-              currency = 'USD';
-              origAmt = parseFloat(usdM[1].replace(',', '.')) || 0;
-              idrAmt = Math.round(origAmt * (Number(state.settings.usdRate) || 16200));
-            } else if (idrM) {
-              idrAmt = parseBCAAmount(idrM[1]);
-              origAmt = idrAmt;
-            }
-
-            if (idrAmt > 0) {
-              const dt = new Date(Number(full.internalDate) || Date.now()).toISOString().slice(0, 10);
-              const mapped = autoMapPos(from + ' ' + subj + ' ' + body, false);
-              const srcName = /bca/i.test(from) ? 'BCA' : (/bni/i.test(from) ? 'BNI' : (/bri/i.test(from) ? 'BRI' : (/tokopedia/i.test(from) ? 'Tokopedia' : (/shopee/i.test(from) ? 'Shopee' : (/paypal/i.test(from) ? 'PayPal' : 'Bank')))));
-              const srcType = detectSourceType(srcName);
-
-              if (state.settings.sourceMode === 'bank_only' && srcType === 'ecommerce') {
-                sess.processedIds.push(mId);
-                continue;
-              }
-
-              state.transactions.unshift({
-                id: 'gm-' + mId,
-                date: dt,
-                group: mapped.group,
-                pos: mapped.pos,
-                desc: subj.slice(0, 90) + (currency === 'USD' ? (' ($' + origAmt.toFixed(2) + ' USD)') : ''),
-                amountIdr: idrAmt,
-                source: srcName,
-                sourceType: srcType,
-                accountEmail: email,
-                originalCurrency: currency,
-                originalAmount: origAmt
-              });
-              added++;
-            }
-            sess.processedIds.push(mId);
-          }
-
-          sess.lastSync = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
-          saveOAuthTokens();
-          saveState();
-          renderAll();
-          toast(email + ': ' + added + ' mutasi baru ditarik.', '');
-        } catch (e) {
-          toast('Gagal sync ' + email + ': ' + e.message, 'error');
-        }
-        return added;
-      }
-
-      function connectDrive() {
-        const cid = (state.settings.clientId || '').trim();
-        if (!cid) { openModal('settings-modal'); toast('Isi Google OAuth Client ID dulu di Pengaturan.', 'info'); return; }
-        if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) { toast('Google Login belum siap.', 'info'); return; }
-        const client = window.google.accounts.oauth2.initTokenClient({
-          client_id: cid,
-          scope: DRIVE_SCOPE,
-          callback: function (resp) {
-            if (resp.error) { toast('Drive gagal: ' + resp.error, 'error'); return; }
-            const ttlSec = resp.expires_in ? Number(resp.expires_in) : 3600;
-            driveSession.connected = true;
-            driveSession.expired = false;
-            driveSession.token = resp.access_token;
-            driveSession.connectedAt = Date.now();
-            driveSession.expiresAt = Date.now() + Math.max(60, ttlSec - 60) * 1000;
-            saveOAuthTokens();
-            renderDriveStatusUI();
-            toast('Google Drive terhubung!', '');
-          }
-        });
-        client.requestAccessToken({ prompt: driveSession.expired ? '' : 'consent' });
-      }
-        return added;
-      }
-
-      function connectDrive() {
-        const cid = (state.settings.clientId || '').trim();
-        if (!cid) { openModal('settings-modal'); toast('Isi Google OAuth Client ID dulu di Pengaturan.', 'info'); return; }
-        if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) { toast('Google Login belum siap.', 'info'); return; }
-        const client = window.google.accounts.oauth2.initTokenClient({
-          client_id: cid,
-          scope: DRIVE_SCOPE,
-          callback: function (resp) {
-            if (resp.error) { toast('Drive gagal: ' + resp.error, 'error'); return; }
-            driveSession.connected = true;
-            driveSession.token = resp.access_token;
-            driveSession.expiry = Date.now() + (Number(resp.expires_in || 3500) * 1000);
-            document.getElementById('drive-status-text').textContent = 'Terhubung ke Google Drive';
-            document.getElementById('drive-status-text').className = 'badge badge-emerald';
-            toast('Google Drive terhubung!', '');
-          }
-        });
-        client.requestAccessToken({ prompt: 'consent' });
-      }
-
-      async function driveSave() {
-        if (!driveSession.connected || !driveSession.token) { toast('Hubungkan Google Drive terlebih dahulu.', 'info'); return; }
-        try {
-          const searchRes = await fetch('https://www.googleapis.com/drive/v3/files?q=' + encodeURIComponent("name='" + DRIVE_FILENAME + "' and trashed=false"), {
-            headers: { Authorization: 'Bearer ' + driveSession.token }
-          });
-          const sData = await searchRes.json();
-          const existing = (sData.files && sData.files[0]) ? sData.files[0].id : '';
-          const payload = JSON.stringify({ exportedAt: new Date().toISOString(), state: state });
-
-          const form = new FormData();
-          form.append('metadata', new Blob([JSON.stringify({ name: DRIVE_FILENAME, mimeType: 'application/json' })], { type: 'application/json' }));
-          form.append('file', new Blob([payload], { type: 'application/json' }));
-
-          const url = existing
-            ? 'https://www.googleapis.com/upload/drive/v3/files/' + existing + '?uploadType=multipart'
-            : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart';
-          const upRes = await fetch(url, {
-            method: existing ? 'PATCH' : 'POST',
-            headers: { Authorization: 'Bearer ' + driveSession.token },
-            body: form
-          });
-          if (!upRes.ok) throw new Error('HTTP ' + upRes.status);
-          toast('Database berhasil disimpan ke Google Drive!', '');
-        } catch (e) {
-          toast('Gagal simpan ke Drive: ' + e.message, 'error');
-        }
-      }
-
-      async function driveLoad() {
-        if (!driveSession.connected || !driveSession.token) { toast('Hubungkan Google Drive terlebih dahulu.', 'info'); return; }
-        try {
-          const searchRes = await fetch('https://www.googleapis.com/drive/v3/files?q=' + encodeURIComponent("name='" + DRIVE_FILENAME + "' and trashed=false"), {
-            headers: { Authorization: 'Bearer ' + driveSession.token }
-          });
-          const sData = await searchRes.json();
-          const fid = (sData.files && sData.files[0]) ? sData.files[0].id : '';
-          if (!fid) { toast('File ' + DRIVE_FILENAME + ' belum ada di Drive.', 'info'); return; }
-          const dlRes = await fetch('https://www.googleapis.com/drive/v3/files/' + fid + '?alt=media', {
-            headers: { Authorization: 'Bearer ' + driveSession.token }
-          });
-          const json = await dlRes.json();
-          if (json && json.state) {
-            state = json.state;
-            saveState();
-            renderAll();
-            toast('Database berhasil dimuat dari Google Drive!', '');
-          }
-        } catch (e) {
-          toast('Gagal muat dari Drive: ' + e.message, 'error');
-        }
-      }
-
-      // =========================================================================
-      // 11. RENDERING (ALL VIEWS + INLINE SVG CHARTS)
-      // =========================================================================
-      function renderGmailGrid() {
-        const el = document.getElementById('gmail-grid');
-        if (!el) return;
-        el.innerHTML = gmailSessions.map(function (s) {
-          let badge = '<span class="badge badge-slate">Belum Terhubung</span>';
-          let timerHtml = '<span style="font-size:11px;color:var(--text-muted);">' + (s.lastSync ? ('Sync: ' + esc(s.lastSync)) : 'Belum pernah sync') + '</span>';
-          let actionBtns = '<button type="button" class="btn btn-dark btn-sm" data-action="connect-gmail" data-email="' + esc(s.email) + '">Hubungkan</button>';
-
-          if (s.connected && s.expiresAt > Date.now()) {
-            const info = formatRemainingTime(s.expiresAt);
-            badge = '<span class="badge ' + (info.status === 'expiring' ? 'badge-amber' : 'badge-emerald') + '">' + (info.status === 'expiring' ? 'Segera Habis' : 'Terhubung') + '</span>';
-            timerHtml = '<span style="font-size:11px;font-weight:700;color:' + (info.status === 'expiring' ? 'var(--amber-700)' : 'var(--emerald-700)') + ';">' + esc(info.text) + '</span>';
-            actionBtns =
-              '<button type="button" class="btn btn-emerald btn-sm" data-action="sync-one-gmail" data-email="' + esc(s.email) + '">Sync</button>' +
-              (info.status === 'expiring' ? '<button type="button" class="btn btn-amber btn-sm" data-action="refresh-gmail" data-email="' + esc(s.email) + '">Perbarui</button>' : '') +
-              '<button type="button" class="btn btn-danger btn-sm" data-action="disconnect-gmail" data-email="' + esc(s.email) + '">Putuskan</button>';
-          } else if (s.expired) {
-            badge = '<span class="badge badge-rose">Sesi Habis</span>';
-            timerHtml = '<span style="font-size:11px;font-weight:700;color:var(--rose-600);">Sesi habis — ketuk Perbarui Sesi</span>';
-            actionBtns =
-              '<button type="button" class="btn btn-amber btn-sm" data-action="refresh-gmail" data-email="' + esc(s.email) + '">Perbarui Sesi</button>' +
-              '<button type="button" class="btn btn-light btn-sm" data-action="disconnect-gmail" data-email="' + esc(s.email) + '">Putuskan</button>';
-          }
-
-          return '<div class="gmail-item">' +
-            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
-              '<span class="gmail-email">' + esc(s.email) + '</span>' + badge +
-            '</div>' +
-            '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">' +
-              timerHtml +
-              '<div style="display:flex;flex-wrap:wrap;gap:6px;">' + actionBtns + '</div>' +
-            '</div>' +
-          '</div>';
-        }).join('');
-
-        const modeText = state.settings.sourceMode === 'bank_only'
-          ? 'Hanya Bank & Kartu Kredit'
-          : (state.settings.sourceMode === 'all' ? 'Semua Sumber' : 'Bank Utama + E-Commerce Pelengkap');
-        document.getElementById('active-source-badge').textContent = 'Mode Sumber: ' + modeText;
-      }
-
-      function populatePosDropdown() {
-        const sel = document.getElementById('in-pos');
-        if (!sel) return;
-        const list = POS_BY_GROUP[ui.selectedGroup] || POS_BY_GROUP.expense;
-        sel.innerHTML = list.map(function (p) { return '<option value="' + esc(p) + '">' + esc(p) + '</option>'; }).join('');
-        updatePosInfoStrip();
-      }
-
-      function updatePosInfoStrip() {
-        const dateVal = document.getElementById('in-date').value || getTodayISO();
-        const cyc = getCyclePeriod(dateVal);
-        const pos = document.getElementById('in-pos').value;
-        const mat = ensureYearMatrix(cyc.year);
-        const budget = (mat[pos] && mat[pos][cyc.monthIndex]) || 0;
-        const used = state.transactions
-          .filter(function (t) {
-            const tc = getCyclePeriod(t.date);
-            return tc.year === cyc.year && tc.monthIndex === cyc.monthIndex && t.pos === pos;
-          })
-          .reduce(function (s, t) { return s + (Number(t.amountIdr) || 0); }, 0);
-        const rem = budget - used;
-
-        document.getElementById('form-cycle-note').textContent = 'Masuk ke Siklus ' + MONTHS_ID[cyc.monthIndex] + ' ' + cyc.year + ' (gajian tgl ' + state.settings.paydayDay + ')';
-        document.getElementById('pos-info-budget').textContent = fmtRp(budget);
-        document.getElementById('pos-info-used').textContent = fmtRp(used);
-        const remEl = document.getElementById('pos-info-rem');
-        remEl.textContent = fmtRp(rem);
-        remEl.style.color = rem < 0 ? 'var(--rose-600)' : 'var(--emerald-700)';
-      }
-
-      function getFilteredTransactions() {
-        const q = (document.getElementById('f-search').value || '').trim().toLowerCase();
-        const grp = document.getElementById('f-group').value;
-        const src = document.getElementById('f-source').value;
-        const scope = document.getElementById('f-scope').value;
-        const curr = getCyclePeriod(getTodayISO());
-
-        return state.transactions.filter(function (t) {
-          if (scope === 'cycle') {
-            const tc = getCyclePeriod(t.date);
-            if (tc.year !== curr.year || tc.monthIndex !== curr.monthIndex) return false;
-          }
-          if (grp !== 'ALL' && t.group !== grp) return false;
-          if (src !== 'ALL' && t.sourceType !== src) return false;
-          if (q) {
-            const hay = (t.desc + ' ' + t.pos + ' ' + t.source).toLowerCase();
-            if (hay.indexOf(q) === -1) return false;
-          }
-          return true;
-        }).sort(function (a, b) { return b.date.localeCompare(a.date); });
-      }
-
-      function renderTxList() {
-        const list = getFilteredTransactions();
-        const tbody = document.getElementById('tx-tbody');
-        const mlist = document.getElementById('tx-mobile-list');
-        document.getElementById('history-count-label').textContent = list.length + ' transaksi ditampilkan';
-
-        const currCyc = getCyclePeriod(getTodayISO());
-        const currCount = state.transactions.filter(function (t) {
-          const tc = getCyclePeriod(t.date);
-          return tc.year === currCyc.year && tc.monthIndex === currCyc.monthIndex;
-        }).length;
-        document.getElementById('mobile-tx-badge').textContent = String(currCount);
-
-        if (list.length === 0) {
-          const empty = '<div style="padding:28px 14px;text-align:center;color:var(--text-muted);font-size:13px;">' +
-            '<strong>0 Transaksi</strong> — Belum ada catatan transaksi. Mulai input di atas, upload mutasi BCA CSV/TXT, atau hubungkan Gmail Anda.' +
-          '</div>';
-          tbody.innerHTML = '<tr><td colspan="6">' + empty + '</td></tr>';
-          mlist.innerHTML = empty;
-          return;
-        }
-
-        tbody.innerHTML = list.map(function (t) {
-          const gm = GROUP_META[t.group] || GROUP_META.expense;
-          const cyc = getCyclePeriod(t.date);
-          const shifted = (cyc.year + '-' + String(cyc.monthIndex + 1).padStart(2, '0')) !== t.date.slice(0, 7);
-          const amtColor = t.group === 'income' ? 'var(--teal-700)' : 'var(--rose-600)';
-          return '<tr>' +
-            '<td><strong>' + esc(fmtDateShort(t.date)) + '</strong>' + (shifted ? '<div><span class="badge badge-emerald">Siklus ' + MONTHS_SHORT[cyc.monthIndex] + '</span></div>' : '') + '</td>' +
-            '<td><span class="badge ' + gm.badge + '">' + esc(t.group.toUpperCase()) + '</span><div style="font-size:12px;font-weight:700;margin-top:2px;">' + esc(t.pos) + '</div></td>' +
-            '<td>' + esc(t.desc) + (t.originalCurrency === 'USD' ? ' <span class="badge badge-slate">USD</span>' : '') + '</td>' +
-            '<td><span class="badge badge-slate">' + esc(t.source) + '</span></td>' +
-            '<td style="text-align:right;font-weight:800;color:' + amtColor + ';">' + (t.group === 'income' ? '+ ' : '- ') + fmtRp(t.amountIdr) + '</td>' +
-            '<td style="text-align:center;"><button type="button" class="btn btn-light btn-sm" data-action="edit-tx" data-id="' + esc(t.id) + '">Edit</button></td>' +
-          '</tr>';
-        }).join('');
-
-        mlist.innerHTML = list.map(function (t) {
-          const gm = GROUP_META[t.group] || GROUP_META.expense;
-          const amtColor = t.group === 'income' ? 'var(--teal-700)' : 'var(--rose-600)';
-          return '<div class="tx-card">' +
-            '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">' +
-              '<div>' +
-                '<div style="font-size:13.5px;font-weight:800;">' + esc(t.desc) + '</div>' +
-                '<div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">' + esc(fmtDateShort(t.date)) + ' • ' + esc(t.pos) + '</div>' +
-              '</div>' +
-              '<strong style="color:' + amtColor + ';white-space:nowrap;">' + (t.group === 'income' ? '+ ' : '- ') + fmtRp(t.amountIdr) + '</strong>' +
-            '</div>' +
-            '<div style="display:flex;justify-content:space-between;align-items:center;">' +
-              '<div style="display:flex;gap:5px;flex-wrap:wrap;"><span class="badge ' + gm.badge + '">' + esc(t.group.toUpperCase()) + '</span><span class="badge badge-slate">' + esc(t.source) + '</span></div>' +
-              '<button type="button" class="btn btn-light btn-sm" data-action="edit-tx" data-id="' + esc(t.id) + '">Edit</button>' +
-            '</div>' +
-          '</div>';
-        }).join('');
-      }
-
-      function sumActual(year, monthIndexOrNull, posName) {
-        return state.transactions.reduce(function (sum, t) {
-          if (t.pos !== posName) return sum;
-          const tc = getCyclePeriod(t.date);
-          if (tc.year !== year) return sum;
-          if (monthIndexOrNull !== null && tc.monthIndex !== monthIndexOrNull) return sum;
-          return sum + (Number(t.amountIdr) || 0);
-        }, 0);
-      }
-
-      function renderRekap() {
-        const y = ui.rekapYear;
-        const mIdx = ui.rekapMonth;
-        const mat = ensureYearMatrix(y);
-
-        // Sync dropdown values
-        document.getElementById('rekap-year').value = String(y);
-        const mSel = document.getElementById('rekap-month');
-        mSel.innerHTML = MONTHS_ID.map(function (mn, i) { return '<option value="' + i + '"' + (i === mIdx ? ' selected' : '') + '>' + mn + '</option>'; }).join('');
-        mSel.style.display = ui.rekapMode === 'monthly' ? 'inline-block' : 'none';
-
-        // Update active mode pills
-        document.querySelectorAll('[data-action="set-rekap-mode"]').forEach(function (b) {
-          b.classList.toggle('active', b.getAttribute('data-mode') === ui.rekapMode);
-        });
-
-        const isMonthly = ui.rekapMode === 'monthly';
-        const filterM = isMonthly ? mIdx : null;
-
-        const sumGroupBudget = function (grp) {
-          return POS_BY_GROUP[grp].reduce(function (s, p) {
-            if (isMonthly) return s + (mat[p] ? (mat[p][mIdx] || 0) : 0);
-            return s + (mat[p] ? mat[p].reduce(function (a, b) { return a + b; }, 0) : 0);
-          }, 0);
-        };
-        const sumGroupActual = function (grp) {
-          return POS_BY_GROUP[grp].reduce(function (s, p) { return s + sumActual(y, filterM, p); }, 0);
-        };
-
-        const bHutang = sumGroupBudget('hutang');
-        const bExpense = sumGroupBudget('expense');
-        const bSaving = sumGroupBudget('saving');
-        const bOutTotal = bHutang + bExpense + bSaving;
-        const bIncome = sumGroupBudget('income');
-        const planBalance = bIncome - bOutTotal;
-
-        const aOutTotal = sumGroupActual('hutang') + sumGroupActual('expense') + sumGroupActual('saving');
-        const aIncome = sumGroupActual('income');
-        const remBudget = bOutTotal - aOutTotal;
-        const daysLeft = getDaysRemainingInCycle(y, mIdx);
-
-        // 4 KPI Cards
-        document.getElementById('rekap-kpi-grid').innerHTML =
-          '<div class="kpi-card">' +
-            '<p class="kpi-label">' + (isMonthly ? 'Rencana Pendapatan' : 'Total Pendapatan ' + y) + '</p>' +
-            '<p class="kpi-val" style="color:var(--teal-700);">' + fmtRp(bIncome) + '</p>' +
-            '<p class="kpi-sub">Realisasi: ' + fmtRp(aIncome) + '</p>' +
-          '</div>' +
-          '<div class="kpi-card">' +
-            '<p class="kpi-label">' + (isMonthly ? 'Rencana Alokasi' : 'Total Alokasi ' + y) + '</p>' +
-            '<p class="kpi-val" style="color:var(--slate-900);">' + fmtRp(bOutTotal) + '</p>' +
-            '<p class="kpi-sub">Realisasi: ' + fmtRp(aOutTotal) + '</p>' +
-          '</div>' +
-          '<div class="kpi-card">' +
-            '<p class="kpi-label">Balance Rencana</p>' +
-            '<p class="kpi-val" style="color:' + (planBalance < 0 ? 'var(--rose-600)' : 'var(--emerald-700)') + ';">' + fmtRp(planBalance) + '</p>' +
-            '<p class="kpi-sub">Sisa Budget: ' + fmtRp(remBudget) + '</p>' +
-          '</div>' +
-          '<div class="kpi-card">' +
-            '<p class="kpi-label">' + (isMonthly ? 'Batas Aman Harian' : 'Status CC ' + y) + '</p>' +
-            '<p class="kpi-val" style="color:var(--indigo-600);">' + (isMonthly ? fmtRp(Math.max(0, Math.floor(remBudget / daysLeft))) : 'BRI Jul • BNI/BCA Agu') + '</p>' +
-            '<p class="kpi-sub">' + (isMonthly ? ('Untuk ' + daysLeft + ' hari siklus') : 'Otomatis Lunas saat Rp 0') + '</p>' +
-          '</div>';
-
-        const body = document.getElementById('rekap-body-card');
-
-        if (ui.rekapMode === 'matrix') {
-          const allOutPos = [].concat(POS_BY_GROUP.hutang, POS_BY_GROUP.expense, POS_BY_GROUP.saving);
-          const buildRowCells = function (posName) {
-            let total = 0;
-            const tds = MONTHS_SHORT.map(function (_, i) {
-              const b = (mat[posName] && mat[posName][i]) || 0;
-              const a = sumActual(y, i, posName);
-              const v = ui.matrixSubMode === 'budget' ? b : (ui.matrixSubMode === 'actual' ? a : (b - a));
-              total += v;
-              return '<td class="matrix-cell" data-action="open-pos-detail" data-pos="' + esc(posName) + '" data-month="' + i + '">' + (v === 0 ? '-' : fmtRpCompact(v)) + '</td>';
-            }).join('');
-            return tds + '<td class="matrix-cell" style="font-weight:800;">' + fmtRpCompact(total) + '</td>';
-          };
-
-          const colTotals = function (posList) {
-            return MONTHS_SHORT.map(function (_, i) {
-              return posList.reduce(function (s, p) {
-                const b = (mat[p] && mat[p][i]) || 0;
-                const a = sumActual(y, i, p);
-                return s + (ui.matrixSubMode === 'budget' ? b : (ui.matrixSubMode === 'actual' ? a : (b - a)));
-              }, 0);
-            });
-          };
-
-          const totExpArr = colTotals(allOutPos);
-          const totExpSum = totExpArr.reduce(function (a, b) { return a + b; }, 0);
-          const totIncArr = colTotals(POS_BY_GROUP.income);
-          const totIncSum = totIncArr.reduce(function (a, b) { return a + b; }, 0);
-
-          const groupRowsHtml = ['hutang', 'expense', 'saving'].map(function (grp) {
-            const gm = GROUP_META[grp];
-            return '<tr class="row-group-head"><td class="sticky-col" colspan="14" style="color:' + gm.color + ';background:var(--bg-subtle);">' + esc(gm.label) + '</td></tr>' +
-              POS_BY_GROUP[grp].map(function (p) {
-                return '<tr><td class="sticky-col">' + esc(p) + '</td>' + buildRowCells(p) + '</tr>';
-              }).join('');
-          }).join('');
-
-          body.innerHTML =
-            '<div class="card-head">' +
-              '<div><h3 class="card-title">Matriks 12 Bulan Tahun ' + y + '</h3><p class="card-sub">Klik sel mana pun untuk edit budget bulan tersebut</p></div>' +
-              '<div class="mode-pills">' +
-                '<button type="button" class="mode-pill ' + (ui.matrixSubMode === 'budget' ? 'active' : '') + '" data-action="set-matrix-sub" data-sub="budget">Budget</button>' +
-                '<button type="button" class="mode-pill ' + (ui.matrixSubMode === 'actual' ? 'active' : '') + '" data-action="set-matrix-sub" data-sub="actual">Realisasi</button>' +
-                '<button type="button" class="mode-pill ' + (ui.matrixSubMode === 'remaining' ? 'active' : '') + '" data-action="set-matrix-sub" data-sub="remaining">Sisa</button>' +
-              '</div>' +
-            '</div>' +
-            '<div class="table-wrap"><table>' +
-              '<thead><tr><th class="sticky-col">Pos / Detail</th>' + MONTHS_SHORT.map(function (mn) { return '<th style="text-align:right;">' + mn + '</th>'; }).join('') + '<th style="text-align:right;">Total</th></tr></thead>' +
-              '<tbody>' +
-                groupRowsHtml +
-                '<tr class="row-total"><td class="sticky-col" style="background:#fff7ed;">Total pengeluaran</td>' + totExpArr.map(function (v) { return '<td class="matrix-cell">' + fmtRpCompact(v) + '</td>'; }).join('') + '<td class="matrix-cell">' + fmtRpCompact(totExpSum) + '</td></tr>' +
-                '<tr><td class="sticky-col">Gaji</td>' + buildRowCells('Gaji') + '</tr>' +
-                '<tr><td class="sticky-col">THR / Bonus</td>' + buildRowCells('THR / Bonus') + '</tr>' +
-                '<tr class="row-income"><td class="sticky-col" style="background:var(--teal-50);">Total Pendapatan</td>' + totIncArr.map(function (v) { return '<td class="matrix-cell">' + fmtRpCompact(v) + '</td>'; }).join('') + '<td class="matrix-cell">' + fmtRpCompact(totIncSum) + '</td></tr>' +
-                '<tr class="row-balance"><td class="sticky-col" style="background:var(--bg-subtle);">Balance</td>' + MONTHS_SHORT.map(function (_, i) {
-                  const bal = totIncArr[i] - totExpArr[i];
-                  return '<td class="matrix-cell ' + (bal < 0 ? 'num-neg' : (bal > 0 ? 'num-pos' : '')) + '">' + fmtRpCompact(bal) + '</td>';
-                }).join('') + '<td class="matrix-cell ' + ((totIncSum - totExpSum) < 0 ? 'num-neg' : 'num-pos') + '">' + fmtRpCompact(totIncSum - totExpSum) + '</td></tr>' +
-              '</tbody>' +
-            '</table></div>';
-        } else {
-          // Monthly or Yearly grouped breakdown
-          const titleText = isMonthly
-            ? ('Rekap ' + MONTHS_ID[mIdx] + ' ' + y + ' (' + fmtDateShort(getCycleRange(y, mIdx).startISO) + ' – ' + fmtDateShort(getCycleRange(y, mIdx).endISO) + ')')
-            : ('Rekap Tahunan ' + y + ' (Jan – Des)');
-
-          const sections = ['hutang', 'expense', 'saving', 'income'].map(function (grp) {
-            const gm = GROUP_META[grp];
-            const rows = POS_BY_GROUP[grp].map(function (p) {
-              const b = isMonthly ? ((mat[p] && mat[p][mIdx]) || 0) : ((mat[p] || []).reduce(function (a, c) { return a + c; }, 0));
-              const a = sumActual(y, filterM, p);
-              const s = b - a;
-              const pct = b > 0 ? Math.min(100, Math.round((a / b) * 100)) : 0;
-              const isCcLunas = isMonthly && (p === 'cc bni' || p === 'cc bca' || p === 'cc bri') && b === 0;
-              return '<tr style="cursor:pointer;" data-action="open-pos-detail" data-pos="' + esc(p) + '" data-month="' + (isMonthly ? mIdx : 0) + '">' +
-                '<td><strong>' + esc(p) + '</strong>' + (isCcLunas ? ' <span class="badge badge-emerald">Lunas</span>' : '') +
-                  '<div class="prog-track"><div class="prog-fill" style="width:' + pct + '%;background:' + gm.color + ';"></div></div>' +
-                '</td>' +
-                '<td style="text-align:right;">' + fmtRp(b) + '</td>' +
-                '<td style="text-align:right;">' + fmtRp(a) + '</td>' +
-                '<td style="text-align:right;font-weight:800;color:' + (s < 0 ? 'var(--rose-600)' : 'var(--emerald-700)') + ';">' + fmtRp(s) + '</td>' +
-              '</tr>';
-            }).join('');
-
-            return '<tr class="row-group-head"><td colspan="4" style="background:var(--bg-subtle);color:' + gm.color + ';">' + esc(gm.label) + '</td></tr>' + rows;
-          }).join('');
-
-          body.innerHTML =
-            '<div class="card-head"><div><h3 class="card-title">' + esc(titleText) + '</h3><p class="card-sub">Ketuk baris pos untuk melihat transaksi &amp; edit budget</p></div></div>' +
-            '<div class="table-wrap"><table><thead><tr><th>Pos Alokasi</th><th style="text-align:right;">Budget</th><th style="text-align:right;">Realisasi</th><th style="text-align:right;">Sisa</th></tr></thead><tbody>' + sections + '</tbody></table></div>';
-        }
-
-        renderCharts(bHutang, bExpense, bSaving, mat, y);
-      }
-
-      function renderCharts(bHutang, bExpense, bSaving, mat, y) {
-        // 1. Donut Chart SVG
-        const total = bHutang + bExpense + bSaving;
-        const wrap = document.getElementById('svg-donut-wrap');
-        document.getElementById('chart-donut-sub').textContent = ui.rekapMode === 'monthly' ? (MONTHS_ID[ui.rekapMonth] + ' ' + y) : ('Total Tahun ' + y);
-        const slices = [
-          { name: 'Hutang', val: bHutang, color: '#4f46e5' },
-          { name: 'Expense', val: bExpense, color: '#d97706' },
-          { name: 'Saving', val: bSaving, color: '#059669' }
-        ];
-        const R = 58;
-        const C = 2 * Math.PI * R;
-        let offsetPct = 0;
-        const circles = slices.map(function (sl) {
-          const pct = total > 0 ? sl.val / total : 0;
-          const dash = pct * C;
-          const off = -offsetPct * C;
-          offsetPct += pct;
-          return '<circle cx="80" cy="80" r="' + R + '" fill="transparent" stroke="' + sl.color + '" stroke-width="24" stroke-dasharray="' + dash.toFixed(1) + ' ' + C.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '" transform="rotate(-90 80 80)" />';
-        }).join('');
-
-        wrap.innerHTML =
-          '<svg width="160" height="160" viewBox="0 0 160 160">' +
-            '<circle cx="80" cy="80" r="' + R + '" fill="transparent" stroke="#e2e8f0" stroke-width="24" />' + circles +
-            '<text x="80" y="75" text-anchor="middle" font-size="10" font-weight="700" fill="#64748b">ALOKASI</text>' +
-            '<text x="80" y="92" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">' + esc(fmtRpCompact(total)) + '</text>' +
-          '</svg>' +
-          '<div style="width:100%;display:flex;flex-direction:column;gap:6px;">' +
-            slices.map(function (sl) {
-              const pct = total > 0 ? Math.round((sl.val / total) * 100) : 0;
-              return '<div style="display:flex;justify-content:space-between;font-size:12.5px;">' +
-                '<span style="display:flex;align-items:center;gap:6px;font-weight:700;"><span style="width:10px;height:10px;border-radius:3px;background:' + sl.color + ';display:inline-block;"></span>' + sl.name + '</span>' +
-                '<span>' + fmtRp(sl.val) + ' (' + pct + '%)</span>' +
-              '</div>';
-            }).join('') +
-          '</div>';
-
-        // 2. Grouped Bar Chart 12 Months
-        const barWrap = document.getElementById('svg-bar-wrap');
-        const W = 680;
-        const H = 200;
-        const padL = 20;
-        const padB = 26;
-        const allOut = [].concat(POS_BY_GROUP.hutang, POS_BY_GROUP.expense, POS_BY_GROUP.saving);
-        const monthlyData = MONTHS_SHORT.map(function (lbl, i) {
-          const inc = (mat['Gaji'][i] || 0) + (mat['THR / Bonus'][i] || 0);
-          const plan = allOut.reduce(function (s, p) { return s + ((mat[p] && mat[p][i]) || 0); }, 0);
-          const act = allOut.reduce(function (s, p) { return s + sumActual(y, i, p); }, 0);
-          return { lbl: lbl, inc: inc, plan: plan, act: act };
-        });
-        const maxVal = Math.max.apply(null, monthlyData.map(function (d) { return Math.max(d.inc, d.plan, d.act); })) || 1;
-        const slotW = (W - padL * 2) / 12;
-
-        const barsSvg = monthlyData.map(function (d, i) {
-          const x0 = padL + i * slotW + 6;
-          const bw = Math.max(6, (slotW - 18) / 3);
-          const hInc = (d.inc / maxVal) * (H - padB - 14);
-          const hPlan = (d.plan / maxVal) * (H - padB - 14);
-          const hAct = (d.act / maxVal) * (H - padB - 14);
-          const yBase = H - padB;
-          return '<rect x="' + x0.toFixed(1) + '" y="' + (yBase - hInc).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + hInc.toFixed(1) + '" fill="#0d9488" rx="2" />' +
-            '<rect x="' + (x0 + bw + 2).toFixed(1) + '" y="' + (yBase - hPlan).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + hPlan.toFixed(1) + '" fill="#64748b" rx="2" />' +
-            '<rect x="' + (x0 + (bw + 2) * 2).toFixed(1) + '" y="' + (yBase - hAct).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + hAct.toFixed(1) + '" fill="#e11d48" rx="2" />' +
-            '<text x="' + (padL + i * slotW + slotW / 2).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">' + d.lbl + '</text>';
-        }).join('');
-
-        barWrap.innerHTML =
-          '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;min-width:520px;height:auto;display:block;">' +
-            '<line x1="' + padL + '" y1="' + (H - padB) + '" x2="' + (W - padL) + '" y2="' + (H - padB) + '" stroke="#cbd5e1" />' +
-            barsSvg +
-          '</svg>' +
-          '<div style="display:flex;gap:14px;font-size:11.5px;font-weight:700;margin-top:8px;justify-content:center;">' +
-            '<span style="color:#0d9488;">■ Pendapatan</span>' +
-            '<span style="color:#64748b;">■ Rencana Alokasi</span>' +
-            '<span style="color:#e11d48;">■ Realisasi</span>' +
-          '</div>';
-      }
-
-      function renderAll() {
-        const curr = getCyclePeriod(getTodayISO());
-        const range = getCycleRange(curr.year, curr.monthIndex);
-        document.getElementById('header-cycle-label').textContent =
-          'Siklus ' + MONTHS_SHORT[curr.monthIndex] + ' ' + curr.year + ' • ' + fmtDateShort(range.startISO) + ' – ' + fmtDateShort(range.endISO);
-
-        renderGmailGrid();
-        updatePosInfoStrip();
-        renderTxList();
-        renderRekap();
-      }
-
-      // =========================================================================
-      // 12. MODALS & BACKUP HELPERS
-      // =========================================================================
-      function openModal(id) {
-        const el = document.getElementById(id);
-        if (el) el.classList.add('open');
-      }
-
-      function closeModal(id) {
-        const el = document.getElementById(id);
-        if (el) el.classList.remove('open');
-      }
-
-      function switchTab(tab) {
-        ui.activeTab = tab;
-        document.getElementById('tab-input').classList.toggle('active', tab === 'input');
-        document.getElementById('tab-rekap').classList.toggle('active', tab === 'rekap');
-        document.querySelectorAll('[data-action="switch-tab"]').forEach(function (b) {
-          b.classList.toggle('active', b.getAttribute('data-tab') === tab);
-        });
-        if (tab === 'rekap') renderRekap();
-      }
-
-      function downloadFile(name, content, type) {
-        const blob = new Blob([content], { type: type });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = name;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-      }
-
-      // =========================================================================
-      // 13. GLOBAL EVENT DELEGATION
-      // =========================================================================
-      function bindEvents() {
-        document.addEventListener('click', function (e) {
-          const el = e.target.closest('[data-action]');
-          if (!el) {
-            if (e.target.classList.contains('modal-backdrop')) e.target.classList.remove('open');
-            return;
-          }
-          const act = el.getAttribute('data-action');
-
-          if (act === 'switch-tab') switchTab(el.getAttribute('data-tab'));
-          else if (act === 'close-modal') closeModal(el.getAttribute('data-modal'));
-          else if (act === 'open-drive-modal') openModal('drive-modal');
-          else if (act === 'open-settings-modal') {
-            document.getElementById('set-payday').value = state.settings.paydayDay;
-            document.getElementById('set-usd-rate').value = state.settings.usdRate;
-            document.getElementById('set-client-id').value = state.settings.clientId || '';
-            document.getElementById('set-gemini-key').value = state.settings.geminiKey || '';
-            document.getElementById('set-source-mode').value = state.settings.sourceMode || 'bank_primary';
-            document.getElementById('set-admin-tol').value = state.settings.adminTolerance || 0;
-            document.getElementById('set-include-wallet').checked = Boolean(state.settings.includeWalletInBankOnly);
-            document.getElementById('set-skip-cc-payment').checked = Boolean(state.settings.skipCcPayment);
-            openModal('settings-modal');
-          }
-          else if (act === 'save-settings') {
-            state.settings.paydayDay = Math.min(31, Math.max(1, parseInt(document.getElementById('set-payday').value, 10) || 30));
-            state.settings.usdRate = Math.max(1000, parseInt(document.getElementById('set-usd-rate').value, 10) || 16200);
-            state.settings.clientId = (document.getElementById('set-client-id').value || '').trim();
-            state.settings.geminiKey = (document.getElementById('set-gemini-key').value || '').trim();
-            state.settings.sourceMode = document.getElementById('set-source-mode').value;
-            state.settings.adminTolerance = Math.max(0, parseInt(document.getElementById('set-admin-tol').value, 10) || 0);
-            state.settings.includeWalletInBankOnly = document.getElementById('set-include-wallet').checked;
-            state.settings.skipCcPayment = document.getElementById('set-skip-cc-payment').checked;
-            saveState();
-            closeModal('settings-modal');
-            renderAll();
-            toast('Pengaturan berhasil disimpan!', '');
-          }
-          else if (act === 'quick-date') {
-            const off = parseInt(el.getAttribute('data-offset'), 10) || 0;
-            document.getElementById('in-date').value = addDaysISO(getTodayISO(), off);
-            updatePosInfoStrip();
-          }
-          else if (act === 'set-flow') {
-            ui.flow = el.getAttribute('data-flow');
-            document.getElementById('flow-out-btn').classList.toggle('active', ui.flow === 'OUT');
-            document.getElementById('flow-in-btn').classList.toggle('active', ui.flow === 'IN');
-            if (ui.flow === 'IN') ui.selectedGroup = 'income';
-            else if (ui.selectedGroup === 'income') ui.selectedGroup = 'expense';
-            document.querySelectorAll('[data-action="select-group"]').forEach(function (c) {
-              const g = c.getAttribute('data-group');
-              c.className = 'chip-btn' + (g === ui.selectedGroup ? (' active-' + g) : '');
-            });
-            populatePosDropdown();
-          }
-          else if (act === 'select-group') {
-            ui.selectedGroup = el.getAttribute('data-group');
-            ui.flow = ui.selectedGroup === 'income' ? 'IN' : 'OUT';
-            document.getElementById('flow-out-btn').classList.toggle('active', ui.flow === 'OUT');
-            document.getElementById('flow-in-btn').classList.toggle('active', ui.flow === 'IN');
-            document.querySelectorAll('[data-action="select-group"]').forEach(function (c) {
-              const g = c.getAttribute('data-group');
-              c.className = 'chip-btn' + (g === ui.selectedGroup ? (' active-' + g) : '');
-            });
-            populatePosDropdown();
-          }
-          else if (act === 'toggle-import-panel') {
-            const body = document.getElementById('import-panel-body');
-            const isOpen = body.classList.toggle('open');
-            document.getElementById('btn-toggle-import').textContent = isOpen ? 'Tutup Importer' : 'Buka Importer';
-          }
-          else if (act === 'switch-imp-tab') {
-            const t = el.getAttribute('data-imptab');
-            document.getElementById('imp-tab-csv').classList.toggle('active', t === 'csv');
-            document.getElementById('imp-tab-paste').classList.toggle('active', t === 'paste');
-            document.getElementById('imp-body-csv').style.display = t === 'csv' ? 'flex' : 'none';
-            document.getElementById('imp-body-paste').style.display = t === 'paste' ? 'flex' : 'none';
-          }
-          else if (act === 'parse-paste-local') {
-            const txt = document.getElementById('paste-mutasi-text').value;
-            ui.pendingImport = parseBCAContent(txt);
-            renderImportPreview();
-            toast(ui.pendingImport.length + ' baris berhasil diparse.', '');
-          }
-          else if (act === 'parse-paste-gemini') {
-            const txt = document.getElementById('paste-mutasi-text').value;
-            if (!txt.trim()) { toast('Tempel teks mutasi terlebih dahulu.', 'info'); return; }
-            if (!(state.settings.geminiKey || '').trim()) {
-              ui.pendingImport = parseBCAContent(txt);
-              renderImportPreview();
-              toast('API Key belum diisi, memakai parser lokal.', 'info');
-              return;
-            }
-            callGemini('Ekstrak transaksi dari teks berikut ke JSON array saja tanpa markdown: [{"date":"YYYY-MM-DD","desc":"...","amountIdr":150000,"isIncome":false}]. Teks: ' + txt)
-              .then(function (resp) {
-                const clean = resp.replace(/```json|```/g, '').trim();
-                const arr = JSON.parse(clean);
-                ui.pendingImport = (Array.isArray(arr) ? arr : []).map(function (it) {
-                  const m = autoMapPos(it.desc, Boolean(it.isIncome));
-                  return { checked: true, date: it.date || getTodayISO(), desc: it.desc || 'Transaksi AI', amountIdr: Math.round(Number(it.amountIdr) || 0), group: m.group, pos: m.pos, source: 'Import BCA', sourceType: 'import_bca' };
-                }).filter(function (x) { return x.amountIdr > 0; });
-                renderImportPreview();
-                toast('Ekstraksi Gemini AI selesai: ' + ui.pendingImport.length + ' baris.', '');
-              })
-              .catch(function (err) { toast('Gemini gagal: ' + err.message, 'error'); });
-          }
-          else if (act === 'commit-import-preview') {
-            let saved = 0;
-            ui.pendingImport.forEach(function (item) {
-              if (!item.checked) return;
-              state.transactions.unshift({
-                id: 'imp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-                date: item.date,
-                group: findGroupForPos(item.pos),
-                pos: item.pos,
-                desc: item.desc,
-                amountIdr: item.amountIdr,
-                source: item.source,
-                sourceType: item.sourceType,
-                accountEmail: 'Import',
-                originalCurrency: 'IDR',
-                originalAmount: item.amountIdr
-              });
-              saved++;
-            });
-            ui.pendingImport = [];
-            renderImportPreview();
-            saveState();
-            renderAll();
-            toast(saved + ' transaksi berhasil disimpan!', '');
-          }
-          else if (act === 'goto-2027-plan') {
-            ui.rekapYear = 2027;
-            ui.rekapMode = 'matrix';
-            switchTab('rekap');
-          }
-          else if (act === 'set-rekap-mode') {
-            ui.rekapMode = el.getAttribute('data-mode');
-            renderRekap();
-          }
-          else if (act === 'set-matrix-sub') {
-            ui.matrixSubMode = el.getAttribute('data-sub');
-            renderRekap();
-          }
-          else if (act === 'open-pos-detail') {
-            const pos = el.getAttribute('data-pos');
-            const mIdx = parseInt(el.getAttribute('data-month'), 10);
-            ui.editingPosCtx = { pos: pos, monthIndex: isNaN(mIdx) ? ui.rekapMonth : mIdx, year: ui.rekapYear };
-            const mat = ensureYearMatrix(ui.editingPosCtx.year);
-            document.getElementById('pos-detail-title').textContent = pos + ' (' + MONTHS_ID[ui.editingPosCtx.monthIndex] + ' ' + ui.editingPosCtx.year + ')';
-            document.getElementById('pos-budget-input').value = (mat[pos] && mat[pos][ui.editingPosCtx.monthIndex]) || 0;
-            document.getElementById('pos-budget-apply-rest').checked = false;
-
-            const txMatches = state.transactions.filter(function (t) {
-              const tc = getCyclePeriod(t.date);
-              return t.pos === pos && tc.year === ui.editingPosCtx.year && tc.monthIndex === ui.editingPosCtx.monthIndex;
-            });
-            const listEl = document.getElementById('pos-detail-tx-list');
-            listEl.innerHTML = txMatches.length === 0
-              ? '<div style="font-size:12.5px;color:var(--text-muted);">Belum ada transaksi pada pos &amp; siklus ini.</div>'
-              : txMatches.map(function (t) {
-                return '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid var(--border);border-radius:9px;font-size:12.5px;">' +
-                  '<div><strong>' + esc(t.desc) + '</strong><div style="font-size:11px;color:var(--text-muted);">' + esc(fmtDateShort(t.date)) + '</div></div>' +
-                  '<strong>' + fmtRp(t.amountIdr) + '</strong>' +
-                '</div>';
-              }).join('');
-            openModal('pos-detail-modal');
-          }
-          else if (act === 'save-pos-budget') {
-            if (!ui.editingPosCtx) return;
-            const val = Math.max(0, parseInt(document.getElementById('pos-budget-input').value, 10) || 0);
-            const applyRest = document.getElementById('pos-budget-apply-rest').checked;
-            const mat = ensureYearMatrix(ui.editingPosCtx.year);
-            if (!mat[ui.editingPosCtx.pos]) mat[ui.editingPosCtx.pos] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-            if (applyRest) {
-              for (let i = ui.editingPosCtx.monthIndex; i < 12; i++) mat[ui.editingPosCtx.pos][i] = val;
-            } else {
-              mat[ui.editingPosCtx.pos][ui.editingPosCtx.monthIndex] = val;
-            }
-            saveState();
-            closeModal('pos-detail-modal');
-            renderAll();
-            toast('Budget ' + ui.editingPosCtx.pos + ' diperbarui!', '');
-          }
-          else if (act === 'edit-tx') {
-            const id = el.getAttribute('data-id');
-            const tx = state.transactions.find(function (t) { return t.id === id; });
-            if (!tx) return;
-            document.getElementById('edit-tx-id').value = tx.id;
-            document.getElementById('edit-tx-date').value = tx.date;
-            document.getElementById('edit-tx-group').value = tx.group;
-            const pSel = document.getElementById('edit-tx-pos');
-            pSel.innerHTML = (POS_BY_GROUP[tx.group] || POS_BY_GROUP.expense).map(function (p) {
-              return '<option value="' + esc(p) + '"' + (p === tx.pos ? ' selected' : '') + '>' + esc(p) + '</option>';
-            }).join('');
-            document.getElementById('edit-tx-amount').value = tx.amountIdr;
-            document.getElementById('edit-tx-desc').value = tx.desc;
-            openModal('edit-tx-modal');
-          }
-          else if (act === 'delete-tx-modal') {
-            const id = document.getElementById('edit-tx-id').value;
-            state.transactions = state.transactions.filter(function (t) { return t.id !== id; });
-            saveState();
-            closeModal('edit-tx-modal');
-            renderAll();
-            toast('Transaksi dihapus.', 'info');
-          }
-          else if (act === 'reset-tx-filters') {
-            document.getElementById('f-search').value = '';
-            document.getElementById('f-group').value = 'ALL';
-            document.getElementById('f-source').value = 'ALL';
-            document.getElementById('f-scope').value = 'cycle';
-            renderTxList();
-          else if (act === 'connect-gmail') connectGmail(el.getAttribute('data-email'), false);
-          else if (act === 'refresh-gmail') connectGmail(el.getAttribute('data-email'), true);
-          else if (act === 'disconnect-gmail') disconnectGmail(el.getAttribute('data-email'));
-          else if (act === 'sync-one-gmail') syncGmailAccount(el.getAttribute('data-email'));
-          else if (act === 'sync-all-gmail') {
-            const conn = gmailSessions.filter(function (s) { return s.connected; });
-            if (conn.length === 0) { toast('Belum ada akun Gmail terhubung. Klik "Hubungkan" pada salah satu kartu.', 'info'); return; }
-            conn.forEach(function (s) { syncGmailAccount(s.email); });
-          }
-          else if (act === 'connect-drive') connectDrive();
-          else if (act === 'drive-save') driveSave();
-          else if (act === 'drive-load') driveLoad();
-          else if (act === 'export-json') {
-            downloadFile('FinTrack_2027_Backup_' + getTodayISO() + '.json', JSON.stringify(state, null, 2), 'application/json');
-            toast('Backup JSON diunduh.', '');
-          }
-          else if (act === 'export-csv') {
-            const hdr = ['Tanggal', 'Kelompok', 'Pos', 'Deskripsi', 'Sumber', 'Nominal_IDR'];
-            const rows = state.transactions.map(function (t) {
-              return [t.date, t.group, '"' + t.pos + '"', '"' + String(t.desc).replace(/"/g, '""') + '"', t.source, t.amountIdr].join(',');
-            });
-            downloadFile('FinTrack_2027_Transaksi_' + getTodayISO() + '.csv', '\uFEFF' + [hdr.join(',')].concat(rows).join('\n'), 'text/csv;charset=utf-8;');
-            toast('CSV Excel diunduh.', '');
-          }
-          else if (act === 'reset-budget-2027') {
-            state.budgetMatrix['2027'] = cloneMatrix(DEFAULT_MATRIX_2027);
-            saveState();
-            renderAll();
-            toast('Budget 2027 dikembalikan ke angka default Anda.', '');
-          }
-          else if (act === 'delete-all-tx') {
-            state.transactions = [];
-            saveState();
-            renderAll();
-            toast('Semua transaksi dihapus.', 'info');
-          }
-          else if (act === 'run-ai-analysis') runAIAnalysis();
-        });
-
-        // Change listeners
-        document.getElementById('in-date').addEventListener('change', updatePosInfoStrip);
-        document.getElementById('in-pos').addEventListener('change', updatePosInfoStrip);
-        document.getElementById('in-amount').addEventListener('input', function (e) {
-          const raw = parseNumInput(e.target.value);
-          e.target.value = raw > 0 ? raw.toLocaleString('id-ID') : '';
-        });
-
-        document.getElementById('tx-form').addEventListener('submit', function (e) {
-          e.preventDefault();
-          const dt = document.getElementById('in-date').value || getTodayISO();
-          const pos = document.getElementById('in-pos').value;
-          const desc = document.getElementById('in-desc').value.trim();
-          const amt = parseNumInput(document.getElementById('in-amount').value);
-          const src = document.getElementById('in-source').value;
-          if (!desc || amt <= 0) { toast('Isi deskripsi dan nominal lebih dari 0.', 'error'); return; }
-
-          state.transactions.unshift({
-            id: 'tx-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-            date: dt,
-            group: ui.selectedGroup,
-            pos: pos,
-            desc: desc,
-            amountIdr: amt,
-            source: src,
-            sourceType: detectSourceType(src),
-            accountEmail: 'Manual',
-            originalCurrency: 'IDR',
-            originalAmount: amt
-          });
-          document.getElementById('in-desc').value = '';
-          document.getElementById('in-amount').value = '';
-          saveState();
-          renderAll();
-          toast('Transaksi disimpan!', '');
-        });
-
-        document.getElementById('edit-tx-group').addEventListener('change', function (e) {
-          const g = e.target.value;
-          document.getElementById('edit-tx-pos').innerHTML = (POS_BY_GROUP[g] || POS_BY_GROUP.expense).map(function (p) {
-            return '<option value="' + esc(p) + '">' + esc(p) + '</option>';
-          }).join('');
-        });
-
-        document.getElementById('edit-tx-form').addEventListener('submit', function (e) {
-          e.preventDefault();
-          const id = document.getElementById('edit-tx-id').value;
-          const tx = state.transactions.find(function (t) { return t.id === id; });
-          if (!tx) return;
-          tx.date = document.getElementById('edit-tx-date').value;
-          tx.group = document.getElementById('edit-tx-group').value;
-          tx.pos = document.getElementById('edit-tx-pos').value;
-          tx.amountIdr = Math.max(0, parseInt(document.getElementById('edit-tx-amount').value, 10) || 0);
-          tx.desc = document.getElementById('edit-tx-desc').value.trim();
-          saveState();
-          closeModal('edit-tx-modal');
-          renderAll();
-          toast('Transaksi diperbarui!', '');
-        });
-
-        document.getElementById('bca-file-input').addEventListener('change', function (e) {
-          const file = e.target.files && e.target.files[0];
-          if (!file) return;
-          const reader = new FileReader();
-          reader.onload = function (ev) {
-            ui.pendingImport = parseBCAContent(ev.target.result);
-            renderImportPreview();
-            toast('Terdeteksi ' + ui.pendingImport.length + ' baris dari ' + file.name, '');
-          };
-          reader.readAsText(file);
-        });
-
-        document.addEventListener('change', function (e) {
-          if (e.target.classList.contains('imp-chk')) {
-            const idx = parseInt(e.target.getAttribute('data-imp-idx'), 10);
-            if (ui.pendingImport[idx]) ui.pendingImport[idx].checked = e.target.checked;
-          } else if (e.target.classList.contains('imp-pos')) {
-            const idx = parseInt(e.target.getAttribute('data-imp-pos'), 10);
-            if (ui.pendingImport[idx]) ui.pendingImport[idx].pos = e.target.value;
-          }
-        });
-
-        document.getElementById('import-json-input').addEventListener('change', function (e) {
-          const file = e.target.files && e.target.files[0];
-          if (!file) return;
-          const reader = new FileReader();
-          reader.onload = function (ev) {
-            try {
-              const obj = JSON.parse(ev.target.result);
-              if (obj && (obj.transactions || obj.budgetMatrix)) {
-                state = Object.assign({}, state, obj);
-                saveState();
-                closeModal('drive-modal');
-                renderAll();
-                toast('Backup JSON berhasil dimuat!', '');
-              }
-            } catch (err) { toast('File JSON tidak valid.', 'error'); }
-          };
-          reader.readAsText(file);
-          e.target.value = '';
-        });
-
-        ['f-search', 'f-group', 'f-source', 'f-scope'].forEach(function (id) {
-          document.getElementById(id).addEventListener(id === 'f-search' ? 'input' : 'change', renderTxList);
-        });
-
-        document.getElementById('rekap-year').addEventListener('change', function (e) {
-          ui.rekapYear = parseInt(e.target.value, 10) || 2027;
-          renderRekap();
-        });
-        document.getElementById('rekap-month').addEventListener('change', function (e) {
-          ui.rekapMonth = parseInt(e.target.value, 10) || 0;
-          renderRekap();
-        });
-      }
-
-      // =========================================================================
-      // 14. INIT
-      // =========================================================================
+      showStatus('Memuat data dari Catatan Keuangan 2027...', 'info');
       try {
-        loadState();
-        restoreOAuthTokens();
-        document.getElementById('in-date').value = getTodayISO();
-        const curr = getCyclePeriod(getTodayISO());
-        ui.rekapYear = curr.year;
-        ui.rekapMonth = curr.monthIndex;
-        populatePosDropdown();
-        bindEvents();
-        renderAll();
-        renderDriveStatusUI();
-        loadGsiScript();
-        setInterval(checkOAuthExpiry, 30000);
-        document.addEventListener('visibilitychange', function () {
-          if (!document.hidden) checkOAuthExpiry();
-        });
+        const sep = cfg.url.indexOf('?') === -1 ? '?' : '&';
+        const res = await fetch(cfg.url + sep + 'action=dashboard&token=' + encodeURIComponent(cfg.token));
+        const json = await res.json();
+        if (!json.ok) {
+          showStatus(json.error || 'Gagal memuat data.', 'err');
+          return;
+        }
+        state.data = json;
+        initSelectors(json.categories);
+        document.getElementById('cycleInfo').textContent =
+          'Siklus aktif: ' + json.currentCycle.periode + ' ' + json.currentCycle.tahunSiklus +
+          ' · ' + json.totals.detailRowCount + ' transaksi';
+        document.getElementById('settingsMeta').textContent =
+          'Kurs USD: Rp' + Number(json.settings.usdToIdr).toLocaleString('id-ID') +
+          ' | Lookback Gmail: ' + json.settings.lookbackDays + ' hari' +
+          ' | Transaksi CC masuk Detail: ' + (json.settings.syncCcToDetail ? 'Ya' : 'Tidak (anti double-count)') +
+          ' | Gemini AI: ' + (json.settings.hasGeminiKey ? 'Aktif' : 'Aturan lokal saja');
+        renderDashboard();
+        showStatus('Data terbaru berhasil dimuat.', 'ok');
       } catch (err) {
-        console.error('FinTrack init error:', err);
+        showStatus('Gagal terhubung ke Web App. Pastikan akses deployment: Siapa saja (Anyone).', 'err');
+      }
+    }
+
+    function renderDashboard() {
+      const d = state.data;
+      if (!d) return;
+      const m = state.selectedMonth;
+      const isAll = (m === 'ALL');
+
+      const totalBudget = d.totals.totalAnggaran2027;
+      let totalReal = 0;
+      if (isAll) {
+        totalReal = d.totals.totalRealisasi2027;
+      } else {
+        d.budgetRows.forEach(r => { totalReal += Number(r.perBulan[m] || 0); });
+      }
+      const left = totalBudget - totalReal;
+
+      document.getElementById('kpiBudgetLabel').textContent = isAll ? 'Anggaran 2027' : 'Anggaran Tahunan';
+      document.getElementById('kpiBudget').textContent = fmtRp(totalBudget);
+      document.getElementById('kpiRealLabel').textContent = isAll ? 'Realisasi 2027' : 'Realisasi ' + m;
+      document.getElementById('kpiReal').textContent = fmtRp(totalReal);
+      const kLeft = document.getElementById('kpiLeft');
+      kLeft.textContent = fmtRp(left);
+      kLeft.className = 'val ' + (left < 0 ? 'danger' : 'ok');
+
+      let ccSum = 0;
+      d.ccTransactions.forEach(t => { if (isAll || t.periode === m) ccSum += Number(t.nominalIdrEst || 0); });
+      document.getElementById('kpiCc').textContent = fmtRp(ccSum);
+
+      document.getElementById('budgetTitle').textContent = isAll ? 'Anggaran vs Realisasi (2027)' : 'Realisasi Bulan ' + m;
+      const bEl = document.getElementById('budgetList');
+      bEl.innerHTML = d.budgetRows.map(r => {
+        const val = isAll ? r.totalRealisasi : Number(r.perBulan[m] || 0);
+        const pct = r.anggaran2027 > 0 ? Math.min(100, (r.totalRealisasi / r.anggaran2027) * 100) : (val > 0 ? 100 : 0);
+        const cls = pct >= 100 && r.anggaran2027 > 0 ? 'over' : (pct >= 80 ? 'warn' : '');
+        return '<div class="budget-item">' +
+          '<div class="budget-meta"><span class="name">' + escapeHtml(r.kategori) + '</span><span>' + fmtRp(val) + '</span></div>' +
+          '<div class="bar"><div class="' + cls + '" style="width:' + pct.toFixed(1) + '%"></div></div>' +
+          '<div class="budget-sub"><span>Anggaran 2027: ' + fmtRp(r.anggaran2027) + '</span><span>Sisa: ' + fmtRp(r.sisaAnggaran) + '</span></div>' +
+        '</div>';
+      }).join('');
+
+      // Riwayat Detail
+      const filteredTx = d.transactions.filter(t => isAll || t.periode === m);
+      const txEl = document.getElementById('txList');
+      if (!filteredTx.length) {
+        txEl.innerHTML = '<div class="empty">Belum ada transaksi di periode ini.</div>';
+      } else {
+        txEl.innerHTML = filteredTx.map(t =>
+          '<div class="tx-item">' +
+            '<div>' +
+              '<div class="tx-title">' + escapeHtml(t.deskripsi) + '</div>' +
+              '<div class="tx-meta"><span class="badge">' + escapeHtml(t.periode) + '</span>' +
+              escapeHtml(t.kategori) + ' · ' + escapeHtml(t.capWaktu) + ' · ' + escapeHtml(t.sumber) + '</div>' +
+            '</div>' +
+            '<div style="text-align:right">' +
+              '<div class="tx-amt">' + fmtRp(t.nominal) + '</div>' +
+              (t.refId ? '<button class="btn-sm" onclick="deleteExpense(\'' + escapeHtml(t.refId) + '\')">Hapus</button>' : '') +
+            '</div>' +
+          '</div>'
+        ).join('');
+      }
+
+      // Log Transaksi CC
+      const filteredCc = d.ccTransactions.filter(t => isAll || t.periode === m);
+      const ccEl = document.getElementById('ccList');
+      if (!filteredCc.length) {
+        ccEl.innerHTML = '<div class="empty">Belum ada transaksi CC di periode ini.</div>';
+      } else {
+        ccEl.innerHTML = filteredCc.map(t =>
+          '<div class="tx-item">' +
+            '<div>' +
+              '<div class="tx-title">' + escapeHtml(t.merchant) + '</div>' +
+              '<div class="tx-meta"><span class="badge">' + escapeHtml(t.kartu) + '</span>' +
+              '<span class="badge">' + escapeHtml(t.periode) + '</span>' +
+              (t.mataUang !== 'IDR' ? '<span class="badge est">' + escapeHtml(t.mataUang) + ' ' + t.nominalAsli + '</span>' : '') +
+              escapeHtml(t.kategori) + ' · ' + escapeHtml(t.capWaktu) + '</div>' +
+            '</div>' +
+            '<div class="tx-amt">' + fmtRp(t.nominalIdrEst) + '</div>' +
+          '</div>'
+        ).join('');
+      }
+    }
+
+    async function submitExpense(ev) {
+      ev.preventDefault();
+      const cfg = getConfig();
+      if (!cfg.url) { switchTab('settings'); showStatus('Hubungkan URL Web App dulu.', 'err'); return; }
+      const btn = document.getElementById('saveTxBtn');
+      btn.disabled = true;
+      try {
+        const body = {
+          action: 'add',
+          token: cfg.token,
+          tanggal: document.getElementById('fDate').value,
+          periode: document.getElementById('fPeriode').value,
+          kategori: document.getElementById('fKategori').value,
+          deskripsi: document.getElementById('fDesc').value.trim(),
+          nominal: Number(document.getElementById('fNominal').value),
+          sumber: 'FinTrack Web'
+        };
+        const res = await fetch(cfg.url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(body)
+        });
+        const json = await res.json();
+        if (!json.ok) { showStatus(json.error || 'Gagal menyimpan.', 'err'); return; }
+        document.getElementById('fDesc').value = '';
+        document.getElementById('fNominal').value = '';
+        showStatus('Pengeluaran berhasil dicatat ke spreadsheet!', 'ok');
+        await loadDashboard();
+        switchTab('history');
+      } catch (err) {
+        showStatus('Gagal mengirim data ke Web App.', 'err');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function deleteExpense(refId) {
+      if (!confirm('Hapus transaksi ini dari Detail Pengeluaran 2027?')) return;
+      const cfg = getConfig();
+      try {
+        const res = await fetch(cfg.url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'delete', token: cfg.token, refId: refId })
+        });
+        const json = await res.json();
+        if (json.ok) {
+          showStatus('Transaksi dihapus.', 'ok');
+          await loadDashboard();
+        } else {
+          showStatus(json.error || 'Transaksi tidak ditemukan.', 'err');
+        }
+      } catch (err) {
+        showStatus('Gagal menghapus transaksi.', 'err');
+      }
+    }
+
+    async function syncGmail() {
+      const cfg = getConfig();
+      if (!cfg.url) { switchTab('settings'); showStatus('Hubungkan URL Web App dulu.', 'err'); return; }
+      const btn = document.getElementById('syncBtn');
+      btn.disabled = true;
+      btn.textContent = 'Syncing...';
+      showStatus('Memindai email transaksi BCA & BNI di Gmail...', 'info');
+      try {
+        const res = await fetch(cfg.url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'sync', token: cfg.token })
+        });
+        const json = await res.json();
+        if (!json.ok) {
+          showStatus(json.error || 'Sync gagal.', 'err');
+          return;
+        }
+        const s = json.sync;
+        showStatus(
+          'Sync selesai! Detail +' + s.addedDetail +
+          ', CC +' + s.addedCc +
+          ', Duplikat ' + s.skippedDuplicate +
+          (s.errors.length ? ', Error ' + s.errors.length : ''),
+          'ok'
+        );
+        await loadDashboard();
+      } catch (err) {
+        showStatus('Gagal memanggil sync Gmail.', 'err');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Sync Gmail';
+      }
+    }
+
+    // Inisialisasi awal
+    (function boot() {
+      const cfg = getConfig();
+      document.getElementById('sUrl').value = cfg.url;
+      document.getElementById('sToken').value = cfg.token;
+      initSelectors(DEFAULT_CATEGORIES);
+      renderMonthChips();
+      if (cfg.url) {
+        loadDashboard();
+      } else {
+        switchTab('settings');
       }
     })();
   </script>
